@@ -296,8 +296,10 @@ struct kal_spawn {
 
 /* THE RESOURCE PREFERENCE of the started program (version 0.23): balanced,
  * space spent for time (performance), or time spent for space (economy). None
- * of the three, and the started program has the caller's; more than one is
- * kal_err_invalid. The program reads it with kal_env_resources (env.h), and
+ * of the three, and the started program has the one the environment it is
+ * given carries --- the caller's, when the caller passes its own environment on;
+ * the implementation writes none and removes none (version 0.26.1, clause 7.17).
+ * More than one is kal_err_invalid. The program reads it with kal_env_resources (env.h), and
  * each layer acts on it within itself: a loader's caches, a C library's
  * allocator, an implementation's caches and the environment's memory policy.
  * A request about cost and not about meaning: no operation answers otherwise

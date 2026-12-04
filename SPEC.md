@@ -1,4 +1,4 @@
-# openkal Specification, version 0.26.0
+# openkal Specification, version 0.26.1
 
 ## 1. Scope
 
@@ -1125,7 +1125,14 @@ each program that ended normally (`fs.h`). Clause 11, entry 53.
 A program's resource preference --- balanced, performance (memory and storage
 spent for time) or economy (time spent for memory and storage) --- is stated by
 the program's caller (`KAL_SPAWN_RESOURCES_*`), inherited where nothing is
-stated, and read with `kal_env_resources`. No operation of this specification
+stated, and read with `kal_env_resources`. A preference is inherited through the
+environment the caller gives: where a start states none, the started program has
+the one that environment carries, which is the caller's when the caller passes
+its own environment on, and the default when the caller composes an environment
+that carries none. An implementation writes a preference into a started
+program's environment only for a start that states one, and leaves the
+environment of a start that states none as it was given (version 0.26.1, clause
+11, entry 66). No operation of this specification
 answers otherwise for it: each layer of the program, and the implementation,
 chooses within itself where it trades one resource for another, and the
 environment applies its own policy for memory where it has one. A balanced
@@ -2293,6 +2300,23 @@ The following are recorded so that they are not mistaken for oversights.
     from the programs of an unrelated space. The reference now names its space
     exactly, the answers are those of the table in 7.18, and the property is
     claimed only where a reference can be made. No declaration changes.
+
+66. **How a preference not stated is inherited.** **Clarified in 0.26.1**, in
+    clause 7.17 and the comment of the preference flags. The text said that a
+    program started without a preference has its caller's, and did not say
+    through what. Five implementations left the environment a caller gave as it
+    was, so the program reached the preference through it; three removed a
+    variable of that name the caller gave and wrote their own process's
+    preference where it was not the default. Under the second reading no start
+    gave a program exactly the environment it was given: a program of the
+    environment that is not an openkal program --- a compiler, a shell ---
+    received a variable its caller had not written, and a caller that composed
+    an environment could not start a program with the default. The two readings
+    agree where a caller passes its own environment on, and that is all the
+    suite observed. The preference is the one the given environment carries;
+    the three implementations follow the five in their patch releases, and the
+    suite observes a start that composes its environment. No declaration
+    changes.
 
 ## 12. Images
 

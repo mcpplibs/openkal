@@ -48,6 +48,9 @@ const char* argument_for(errand e) {
         case errand::write_in_first_grant: return "--child-write-in-first-grant";
         case errand::count_vectors:      return "--child-count-vectors";
         case errand::declare_unit:       return "--child-declare-unit";
+        case errand::report_given:       return "--child-report-given";
+        case errand::relay_composed:     return "--child-relay-composed";
+        case errand::relay_own:          return "--child-relay-own";
         case errand::none:               break;
     }
     return "";
@@ -78,6 +81,9 @@ errand child_errand() {
         if (same(a, len, argument_for(errand::write_in_first_grant))) return errand::write_in_first_grant;
         if (same(a, len, argument_for(errand::count_vectors)))    return errand::count_vectors;
         if (same(a, len, argument_for(errand::declare_unit)))     return errand::declare_unit;
+        if (same(a, len, argument_for(errand::report_given)))     return errand::report_given;
+        if (same(a, len, argument_for(errand::relay_composed)))   return errand::relay_composed;
+        if (same(a, len, argument_for(errand::relay_own)))        return errand::relay_own;
         // The errand is the second element; what follows it under
         // `count_vectors' is two thousand elements that name none.
         break;
@@ -299,6 +305,69 @@ after g_after;
             }
 #endif
             kal_exit(72);
+        case errand::report_given:
+#ifdef MCPP_FEATURE_ENV
+            {
+                // What this copy was given is one variable. An environment may
+                // add variables of its own to every program it starts (wine
+                // adds its configuration and SystemRoot), so what is observed is
+                // that the given one arrived and that no preference was written.
+                char value[16];
+                const kal_intptr v = kal_env_var("OKC_E", 5, value, sizeof value);
+                const bool given = v == 1 && value[0] == '1';
+                kal_exit(110 + kal_env_resources() + (given ? 0 : 10));
+            }
+#endif
+            kal_exit(129);
+        case errand::relay_composed:
+#if defined(MCPP_FEATURE_ENV) && defined(MCPP_FEATURE_PROCESS)
+            {
+                const char* argv[2] = { "openkal-conformance-child", argument_for(errand::report_given) };
+                kal_uintptr lens[2] = { 25, 0 };
+                while (argv[1][lens[1]]) ++lens[1];
+                const char* env[1] = { "OKC_E=1" };
+                const kal_uintptr env_lens[1] = { 7 };
+                int spawned = -1, status = -1, terminated = -1;
+                if (start_copy_given(argv, lens, 2, env, env_lens, 1, spawned, status, terminated)
+                    && spawned == kal_ok && terminated == 0)
+                    kal_exit(status);
+            }
+#endif
+            kal_exit(129);
+        case errand::relay_own:
+#if defined(MCPP_FEATURE_ENV) && defined(MCPP_FEATURE_PROCESS)
+            {
+                // Its own environment, composed entry by entry as a caller that
+                // passes its environment on composes it (process.h).
+                static char storage[65536];
+                static const char* env[512];
+                static kal_uintptr env_lens[512];
+                kal_uintptr count = 0, used = 0;
+                for (kal_uintptr i = 0; i < kal_env_var_count() && count < 512; ++i) {
+                    char name[256];
+                    const kal_intptr n = kal_env_var_at(i, name, sizeof name);
+                    if (n <= 0 || static_cast<kal_uintptr>(n) >= sizeof name) continue;
+                    const kal_intptr v = kal_env_var(name, static_cast<kal_uintptr>(n), nullptr, 0);
+                    if (v < 0 || used + static_cast<kal_uintptr>(n + 1 + v) > sizeof storage) continue;
+                    char* entry = storage + used;
+                    for (kal_intptr k = 0; k < n; ++k) entry[k] = name[k];
+                    entry[n] = '=';
+                    kal_env_var(name, static_cast<kal_uintptr>(n), entry + n + 1, static_cast<kal_uintptr>(v));
+                    env[count] = entry;
+                    env_lens[count] = static_cast<kal_uintptr>(n + 1 + v);
+                    used += env_lens[count];
+                    ++count;
+                }
+                const char* argv[2] = { "openkal-conformance-child", argument_for(errand::report_resources) };
+                kal_uintptr lens[2] = { 25, 0 };
+                while (argv[1][lens[1]]) ++lens[1];
+                int spawned = -1, status = -1, terminated = -1;
+                if (start_copy_given(argv, lens, 2, env, env_lens, count, spawned, status, terminated)
+                    && spawned == kal_ok && terminated == 0)
+                    kal_exit(status);
+            }
+#endif
+            kal_exit(139);
         case errand::count_vectors:
 #ifdef MCPP_FEATURE_ENV
             {
@@ -396,6 +465,20 @@ bool locate_self(kal_dir& base, const char*& relative, kal_uintptr& relative_len
     const char* argv0 = (a0len >= 0 && static_cast<kal_uintptr>(a0len) < sizeof a0)
                       ? (len = static_cast<kal_uintptr>(a0len), a0) : nullptr;
     if (!argv0 || len == 0) return false;
+
+    // A copy is started with a bare name as its first element, which locates
+    // nothing; the image's name, as the environment resolved it, locates the
+    // copy that starts another copy (0.26.1, `relay_composed', `relay_own').
+    bool bare = true;
+    for (kal_uintptr i = 0; i < len; ++i) if (is_separator(argv0[i])) { bare = false; break; }
+    if (bare) {
+        static char image[1024];
+        const kal_intptr ilen = kal_env_image(image, sizeof image);
+        if (ilen > 0 && static_cast<kal_uintptr>(ilen) < sizeof image) {
+            argv0 = image;
+            len = static_cast<kal_uintptr>(ilen);
+        }
+    }
 
     kal_uintptr best = 0, best_len = 0;
     bool found = false;

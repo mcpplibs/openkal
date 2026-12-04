@@ -43,6 +43,14 @@ enum class errand {
                          // value, 4 for an argument of `vector_long' bytes (0.26)
     declare_unit,        // declares its own unit: 80 a reference was made, 81
                          // kal_err_not_supported, 82 anything else (0.26)
+    report_given,        // ends with 110 + kal_env_resources(), plus 10 when its
+                         // environment lacks `OKC_E=1' (0.26.1)
+    relay_composed,      // starts a copy for `report_given' with no preference and
+                         // the environment `OKC_E=1', and ends with its status;
+                         // 129 when it could not start one (0.26.1)
+    relay_own,           // starts a copy for `report_resources' with no preference
+                         // and its own environment, and ends with its status; 139
+                         // when it could not start one (0.26.1)
 };
 
 // What the copy counts under `count_vectors' (clause 7.6): the number of
