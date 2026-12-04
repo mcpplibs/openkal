@@ -754,8 +754,25 @@ void run() {
                 "a program started for performance reads performance");
         observe(kind::behaviour, reported(kal::process::balanced_flag.bits, spawned) == 0,
                 "a program started balanced reads balanced");
-        observe(kind::behaviour, reported(0, spawned) == kal_env_resources(),
-                "a program started without a preference has its caller's");
+        observe(kind::behaviour, reported(0, spawned) == 0,
+                "a program started without a preference and given no environment reads the default");
+        // INHERITED THROUGH THE GIVEN ENVIRONMENT (0.26.1, clause 7.17): a copy
+        // started for economy starts another without a preference. Given its own
+        // environment, that one reads economy; given one it composed, it reads
+        // the default and exactly that environment.
+        {
+            int status = -1, terminated = -1;
+            spawned = -1;
+            const bool own = start_copy_with(argument_for(errand::relay_own),
+                                             kal::process::economy_flag.bits, inherit, spawned, status, terminated);
+            observe(kind::behaviour, own && spawned == kal_ok && terminated == 0 && status == 42,
+                    "a program started without a preference and given its caller's environment has its caller's");
+            spawned = -1;
+            const bool composed = start_copy_with(argument_for(errand::relay_composed),
+                                                  kal::process::economy_flag.bits, inherit, spawned, status, terminated);
+            observe(kind::behaviour, composed && spawned == kal_ok && terminated == 0 && status == 110,
+                    "a program started without a preference and given a composed environment reads the default and that environment as given");
+        }
         reported((kal::process::economy_flag | kal::process::performance_flag).bits, spawned);
         observe(kind::behaviour, spawned == kal_err_invalid, "two preferences at once are refused");
     }
