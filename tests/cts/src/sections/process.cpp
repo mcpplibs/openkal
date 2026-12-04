@@ -759,7 +759,7 @@ void run() {
         // INHERITED THROUGH THE GIVEN ENVIRONMENT (0.26.1, clause 7.17): a copy
         // started for economy starts another without a preference. Given its own
         // environment, that one reads economy; given one it composed, it reads
-        // the default and exactly that environment.
+        // the default and the variables it was given.
         {
             int status = -1, terminated = -1;
             spawned = -1;
@@ -771,7 +771,7 @@ void run() {
             const bool composed = start_copy_with(argument_for(errand::relay_composed),
                                                   kal::process::economy_flag.bits, inherit, spawned, status, terminated);
             observe(kind::behaviour, composed && spawned == kal_ok && terminated == 0 && status == 110,
-                    "a program started without a preference and given a composed environment reads the default and that environment as given");
+                    "a program started without a preference and given a composed environment reads the default and the variables given");
         }
         reported((kal::process::economy_flag | kal::process::performance_flag).bits, spawned);
         observe(kind::behaviour, spawned == kal_err_invalid, "two preferences at once are refused");

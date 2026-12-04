@@ -123,7 +123,7 @@ requirements upon every implementation, so the minor version advances (clause
 A preference about cost that a start does not state is inherited through the
 environment the caller gives: a caller that passes its own environment on passes
 its preference with it, and one that composes an environment gives the program
-exactly that environment (clause 7.17, entry 66). Three implementations wrote
+that environment with no preference written beside it (clause 7.17, entry 66). Three implementations wrote
 their own process's preference into every start and removed a variable of that
 name the caller gave; they now leave the environment of such a start as it was
 given. No declaration changes. The suite observes a start that composes its

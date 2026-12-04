@@ -308,16 +308,14 @@ after g_after;
         case errand::report_given:
 #ifdef MCPP_FEATURE_ENV
             {
-                // What this copy was given is one variable; anything beside it,
-                // a preference among it, was written by the start.
-                bool exact = kal_env_var_count() == 1;
-                if (exact) {
-                    char name[16], value[16];
-                    const kal_intptr n = kal_env_var_at(0, name, sizeof name);
-                    const kal_intptr v = kal_env_var("OKC_E", 5, value, sizeof value);
-                    exact = n == 5 && same(name, 5, "OKC_E") && v == 1 && value[0] == '1';
-                }
-                kal_exit(110 + kal_env_resources() + (exact ? 0 : 10));
+                // What this copy was given is one variable. An environment may
+                // add variables of its own to every program it starts (wine
+                // adds its configuration and SystemRoot), so what is observed is
+                // that the given one arrived and that no preference was written.
+                char value[16];
+                const kal_intptr v = kal_env_var("OKC_E", 5, value, sizeof value);
+                const bool given = v == 1 && value[0] == '1';
+                kal_exit(110 + kal_env_resources() + (given ? 0 : 10));
             }
 #endif
             kal_exit(129);

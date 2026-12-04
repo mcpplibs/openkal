@@ -44,7 +44,7 @@ enum class errand {
     declare_unit,        // declares its own unit: 80 a reference was made, 81
                          // kal_err_not_supported, 82 anything else (0.26)
     report_given,        // ends with 110 + kal_env_resources(), plus 10 when its
-                         // environment is not exactly `OKC_E=1' (0.26.1)
+                         // environment lacks `OKC_E=1' (0.26.1)
     relay_composed,      // starts a copy for `report_given' with no preference and
                          // the environment `OKC_E=1', and ends with its status;
                          // 129 when it could not start one (0.26.1)
