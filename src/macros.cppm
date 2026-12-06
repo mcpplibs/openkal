@@ -23,6 +23,7 @@ module;
 #include <openkal/prof.h>
 #include <openkal/random.h>
 #include <openkal/region.h>
+#include <openkal/secret.h>
 #include <openkal/space.h>
 #include <openkal/stream.h>
 #include <openkal/task.h>
@@ -84,6 +85,7 @@ inline constexpr kal_uintptr KAL_IFACE_PROCESS_M                = (kal_uintptr)(
 inline constexpr kal_uintptr KAL_IFACE_PROF_M                   = (kal_uintptr)(KAL_IFACE_PROF);
 inline constexpr kal_uintptr KAL_IFACE_RANDOM_M                 = (kal_uintptr)(KAL_IFACE_RANDOM);
 inline constexpr kal_uintptr KAL_IFACE_REGION_M                 = (kal_uintptr)(KAL_IFACE_REGION);
+inline constexpr kal_uintptr KAL_IFACE_SECRET_M                 = (kal_uintptr)(KAL_IFACE_SECRET);
 inline constexpr kal_uintptr KAL_IFACE_SPACE_M                  = (kal_uintptr)(KAL_IFACE_SPACE);
 inline constexpr kal_uintptr KAL_IFACE_STREAM_M                 = (kal_uintptr)(KAL_IFACE_STREAM);
 inline constexpr kal_uintptr KAL_IFACE_TASK_M                   = (kal_uintptr)(KAL_IFACE_TASK);
@@ -153,6 +155,8 @@ inline constexpr kal_uintptr KAL_RENAME_NO_REPLACE_M            = (kal_uintptr)(
 inline constexpr kal_uintptr KAL_RESOURCES_BALANCED_M           = (kal_uintptr)(KAL_RESOURCES_BALANCED);
 inline constexpr kal_uintptr KAL_RESOURCES_ECONOMY_M            = (kal_uintptr)(KAL_RESOURCES_ECONOMY);
 inline constexpr kal_uintptr KAL_RESOURCES_PERFORMANCE_M        = (kal_uintptr)(KAL_RESOURCES_PERFORMANCE);
+inline constexpr kal_uintptr KAL_SECRET_MIN_CAPACITY_M          = (kal_uintptr)(KAL_SECRET_MIN_CAPACITY);
+inline constexpr kal_uintptr KAL_SECRET_NAME_MAX_M              = (kal_uintptr)(KAL_SECRET_NAME_MAX);
 inline constexpr kal_uintptr KAL_SEEK_CURRENT_M                 = (kal_uintptr)(KAL_SEEK_CURRENT);
 inline constexpr kal_uintptr KAL_SEEK_END_M                     = (kal_uintptr)(KAL_SEEK_END);
 inline constexpr kal_uintptr KAL_SEEK_SET_M                     = (kal_uintptr)(KAL_SEEK_SET);

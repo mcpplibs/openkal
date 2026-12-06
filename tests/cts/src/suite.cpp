@@ -23,6 +23,7 @@ import okc.map;
 import okc.region;
 import okc.prof;
 import okc.debug;
+import okc.secret;
 
 namespace okc {
 
@@ -53,6 +54,7 @@ constexpr section_entry sections[] = {
     { "openkal.region",   region::run, true },
     { "openkal.prof",     prof::run, true },
     { "openkal.debug",    debug::run, false },
+    { "openkal.secret",   secret::run, false },
     { "openkal.abort",    termination::run, false },
 };
 

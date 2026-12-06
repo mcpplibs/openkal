@@ -33,6 +33,7 @@
 #include "openkal/region.h"
 #include "openkal/prof.h"
 #include "openkal/debug.h"
+#include "openkal/secret.h"
 /* Last, because its declarations are the operations of the interfaces above
  * with one argument added, and it includes each of them. */
 #include "openkal/timeout.h"

@@ -1,4 +1,4 @@
-# openkal Specification, version 0.26.1
+# openkal Specification, version 0.26.2
 
 ## 1. Scope
 
@@ -88,11 +88,13 @@ provides an interface in whole or not at all.
 | `openkal.region` | a range of the address space, reserved and backed as it is used | optional | ✓ | ✓ | ✓ |
 | `openkal.prof` | what a program states about its own work to a measurement | optional | ✓ | ✓ | ✓ |
 | `openkal.debug` | the name of an address in a program's own code | optional | ✓ | ✓ | ✓ |
+| `openkal.secret` | a secret the environment keeps for the user the program runs as | optional | ✓ | ✓ | ✓ |
 | `openkal.event` | readiness of a set of resources | reserved | | | |
 
 Version 0.15 specifies the core and optional interfaces, version 0.18 adds
 `openkal.map` (clause 11, entry 40), and version 0.20 adds `openkal.region`,
-`openkal.prof` and `openkal.debug` (entries 44 and 45); versions 0.21 to 0.23 add no interface. The reserved row is not specified, and its
+`openkal.prof` and `openkal.debug` (entries 44 and 45); versions 0.21 to 0.23 add no interface, and version 0.26.2 adds
+`openkal.secret` (entry 67). The reserved row is not specified, and its
 name shall not be used for other purposes.
 
 The S, L and X columns state which boundaries an interface's declarations can
@@ -249,6 +251,7 @@ implementation provides neither.
 | `openkal.random` | `openkal.random` | `openkal/random.h` |
 | `openkal.exec` | `openkal.exec` | `openkal/exec.h` |
 | `openkal.map` | `openkal.map` | `openkal/map.h` |
+| `openkal.secret` | `openkal.secret` | `openkal/secret.h` |
 
 `openkal.h` includes every header, for a consumer that uses several.
 
@@ -1222,8 +1225,10 @@ shall not alter existing ones. Structure layouts are immutable as stated in
 clause 5.3.
 
 A patch release (the third number) adds only what an implementation may decline:
-an optional property, an operation an implementation may refuse with
-`kal_err_not_supported`, or text that states what was already required. An
+an optional interface, which an implementation that does not provide it declines
+by the absence clause 6.1 already gives it; an optional property; an operation an
+implementation may refuse with `kal_err_not_supported`; or text that states what
+was already required. An
 implementation written against an earlier patch of the same minor version
 conforms to it, and the conformance suite's observations of the addition run only
 where an implementation claims what they observe. A requirement every
@@ -2317,6 +2322,75 @@ The following are recorded so that they are not mistaken for oversights.
     the three implementations follow the five in their patch releases, and the
     suite observes a start that composes its environment. No declaration
     changes.
+
+67. **A secret the environment keeps for the user.** **Specified in 0.26.2**, as
+    `openkal.secret`; the operations and their outcomes are stated in
+    `secret.h`. A program that holds a credential had nowhere right to keep it:
+    a file is read by whoever reads the disk, entry 6 gives it no mode, and a key
+    kept beside an encrypted file protects nothing from a reader of both. Every
+    hosted system keeps such secrets for its user --- a keychain, a credential
+    manager, a secret service --- encrypted at rest and released to the user's
+    session, and the interface is that facility. Five decisions are recorded,
+    each with what settled it.
+
+    - *An interface of its own, and optional.* An environment without users ---
+      firmware, a page of the Web, a single-task system --- has no store, and
+      clause 6.1 says so by the absence of the names. It is a patch addition
+      (clause 8): an implementation of 0.26.1 that does not provide it conforms
+      to 0.26.2 unchanged, and the family's `^0.26.0` admits it. An image that
+      may meet a loader without it imports the names weakly (clause 12.2) and
+      asks whether they were bound; one that requires it is refused at load,
+      naming it (12.4).
+    - *A store is opened.* Whether there is one is a fact of the session when it
+      is asked --- a desktop session has one, a remote shell or a service may not
+      --- and it is a different fact from whether a secret is in it. The first is
+      `kal_secret_open`'s `kal_err_not_found`, the second `kal_secret_get`'s, so
+      no caller tells them apart by guessing. A store that keeps secrets only
+      until the session ends is not opened: a secret put is one the program
+      expects to read in a later session.
+    - *No operation waits for a person.* Measured: on one system a locked store
+      and a secret another program had kept each put a question on the screen
+      and waited for an answer, through the system's library and through its own
+      tool alike; on another, a locked store and a store with nowhere yet to keep
+      a secret answer with a question for the client to put to the user. An
+      operation that would need someone to answer reports `kal_err_again` ---
+      "the operation would block", which waiting for a person is --- and changes
+      nothing. Where an implementation cannot tell whether its environment is
+      asking, it bounds its wait and reports the same when the bound passes, and
+      then whether the store changed is not known.
+    - *A secret is the user's, not the program's.* Measured on one system: a
+      secret stored by a program that no vendor had signed was refused to the
+      next build of it, even with an access list naming no program, because the
+      store binds what a program keeps to that program's code. A program not so
+      signed is a different program after every build, and the loader of an
+      image is such a program, updated apart from the images it runs. An
+      implementation therefore keeps a secret where any program of the user
+      reads it through the same implementation (openkal-macos asks the system's
+      own tool, whose code does not change). What the store protects a secret
+      from is another user and a reader of the disk, which is the line entry 6
+      draws for files, and the line the two other systems draw for every program
+      of their user.
+    - *A name has two parts, the bytes are not interpreted.* Each system names a
+      secret by a service and an account; one identifies it by a single string,
+      and an implementation there makes the string from the two and refuses
+      (`kal_err_exists`) a put whose string names the secret of another pair
+      rather than replacing it. Each part is 1 to 255 bytes of UTF-8 text without
+      a control character. Every implementation keeps a secret of 1024 bytes,
+      whatever its bytes and names; one system keeps 2560 and no more
+      (`kal_err_no_space`), and on another the secret reaches the store through a
+      tool that reads a command of 4094 bytes, which holds 1517 bytes of any
+      secret beside the longest names --- a secret never crosses a command line,
+      which every program listing the user's processes reads. A secret is read in the
+      shape of every counting operation, so a capacity of zero learns whether a
+      name has a secret without receiving it, and an implementation overwrites
+      what it held of a secret before an operation returns.
+
+    The interface crosses all three boundaries of clause 4.4: it exports no
+    object, returns no pointer into the implementation, answers in one word,
+    passes one handle, and its absence is `KAL_IFACE_SECRET` in
+    `kal_interfaces`. The suite's section is the feature `secret`, outside
+    `optional`, and writes into a store only when `OPENKAL_CONFORMANCE_SECRET`
+    is `1`: the store is the user's own.
 
 ## 12. Images
 

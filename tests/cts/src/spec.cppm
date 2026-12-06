@@ -40,7 +40,7 @@ constexpr const char* name_of(kind k) {
 // can be read side by side.
 enum class interface_id {
     abort, stream, memory, env, time, fs, process, task,
-    terminal, net, datagram, space, timeout, map, region, prof, debug, count
+    terminal, net, datagram, space, timeout, map, region, prof, debug, secret, count
 };
 
 struct interface_row {
@@ -174,6 +174,13 @@ inline constexpr interface_row inventory[] = {
       false,
 #endif
       "debug" },
+    { "openkal.secret",   false,
+#ifdef MCPP_FEATURE_SECRET
+      true,
+#else
+      false,
+#endif
+      "secret" },
 };
 
 // Which kinds of examination this build performs. Behaviour is unconditional:

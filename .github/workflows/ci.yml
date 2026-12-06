@@ -366,11 +366,11 @@ jobs:
           # deviation: a set that demanded every one of them from every
           # implementation would report a link failure where the specification
           # says there is nothing to report.
-          - { os: ubuntu-24.04, toolchain: 'gcc@16.1.0',  implementation: openkal-linux,   features: 'full,optional' }
-          - { os: ubuntu-24.04, toolchain: 'llvm@22.1.8', implementation: openkal-linux,   features: 'full,optional' }
-          - { os: macos-15,     toolchain: 'llvm@20.1.7', implementation: openkal-macos,   features: 'full,optional' }
-          - { os: windows-2022, toolchain: 'llvm@20.1.7', implementation: openkal-windows, features: 'full,region,exec,map' }
-          - { os: windows-2022, toolchain: 'msvc@system', implementation: openkal-windows, features: 'full,region,exec,map' }
+          - { os: ubuntu-24.04, toolchain: 'gcc@16.1.0',  implementation: openkal-linux,   features: 'full,optional,secret' }
+          - { os: ubuntu-24.04, toolchain: 'llvm@22.1.8', implementation: openkal-linux,   features: 'full,optional,secret' }
+          - { os: macos-15,     toolchain: 'llvm@20.1.7', implementation: openkal-macos,   features: 'full,optional,secret' }
+          - { os: windows-2022, toolchain: 'llvm@20.1.7', implementation: openkal-windows, features: 'full,region,exec,map,secret' }
+          - { os: windows-2022, toolchain: 'msvc@system', implementation: openkal-windows, features: 'full,region,exec,map,secret' }
     defaults:
       run:
         shell: bash
@@ -574,6 +574,24 @@ jobs:
                    mcpp toolchain default "$spec" ;;
           esac
           mcpp toolchain list
+
+      # A STORE THE SUITE MAY WRITE INTO (0.26.2, clause 11 entry 67). The
+      # `secret' feature writes only when OPENKAL_CONFORMANCE_SECRET=1, because a
+      # store is a user's own. On Linux it is a private bus with a scratch
+      # gnome-keyring, which the implementation's script makes; a macOS or
+      # Windows runner is a machine that exists for the run, and its own
+      # keychain or credential store is the one examined.
+      - name: A secret store for the run
+        if: contains(matrix.features, 'secret')
+        run: |
+          set -euo pipefail
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo apt-get install -y -qq dbus-daemon gnome-keyring > /dev/null
+            bash .impl/tools/scratch-secret-service.sh start "$RUNNER_TEMP/secret-service" \
+              | sed -E "s/^export ([A-Z_]+)='?([^']*)'?$/\1=\2/" >> "$GITHUB_ENV"
+          else
+            echo "OPENKAL_CONFORMANCE_SECRET=1" >> "$GITHUB_ENV"
+          fi
 
       # Every interface and every kind of examination. The exit status is the
       # verdict: 0 when every observation held, 1 when one did not, and 2 when
