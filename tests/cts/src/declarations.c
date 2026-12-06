@@ -150,6 +150,11 @@ void okc_declarations_c(void)
     (void)sizeof(&kal_region_props);
     (void)sizeof(&kal_region_release);
     (void)sizeof(&kal_region_reserve);
+    (void)sizeof(&kal_secret_close);
+    (void)sizeof(&kal_secret_get);
+    (void)sizeof(&kal_secret_open);
+    (void)sizeof(&kal_secret_put);
+    (void)sizeof(&kal_secret_remove);
     (void)sizeof(&kal_space_props);
     (void)sizeof(&kal_space_start);
     (void)sizeof(&kal_stderr);
@@ -315,6 +320,11 @@ void okc_declarations_c(void)
 #pragma weak kal_region_props
 #pragma weak kal_region_release
 #pragma weak kal_region_reserve
+#pragma weak kal_secret_close
+#pragma weak kal_secret_get
+#pragma weak kal_secret_open
+#pragma weak kal_secret_put
+#pragma weak kal_secret_remove
 #pragma weak kal_space_props
 #pragma weak kal_space_start
 #pragma weak kal_stderr
@@ -480,6 +490,11 @@ unsigned long okc_names_reached(void)
     n += (const void*)&kal_region_props != 0;
     n += (const void*)&kal_region_release != 0;
     n += (const void*)&kal_region_reserve != 0;
+    n += (const void*)&kal_secret_close != 0;
+    n += (const void*)&kal_secret_get != 0;
+    n += (const void*)&kal_secret_open != 0;
+    n += (const void*)&kal_secret_put != 0;
+    n += (const void*)&kal_secret_remove != 0;
     n += (const void*)&kal_space_props != 0;
     n += (const void*)&kal_space_start != 0;
     n += (const void*)&kal_stderr != 0;

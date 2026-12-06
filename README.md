@@ -31,6 +31,11 @@ undefined references, which is the intended outcome.
 | `openkal.datagram` | `openkal/datagram.h` | a message with a boundary | optional |
 | `openkal.space` | `openkal/space.h` | an address space, and a context executing in one | optional |
 | `openkal.timeout` | `openkal/timeout.h` | a bound upon operations that would otherwise wait | optional |
+| `openkal.map` | `openkal/map.h` | a part of a file's contents in the address space | optional |
+| `openkal.region` | `openkal/region.h` | a range reserved and backed as it is used | optional |
+| `openkal.prof` | `openkal/prof.h` | what a program states about its own work to a measurement | optional |
+| `openkal.debug` | `openkal/debug.h` | the name of an address in a program's own code | optional |
+| `openkal.secret` | `openkal/secret.h` | a secret the environment keeps for the user the program runs as | optional |
 
 **There were three classes and there are two.** Version 0.8 named a middle
 one — *standard*, "an interface an implementation hosting a C library provides"
@@ -129,6 +134,22 @@ name the caller gave; they now leave the environment of such a start as it was
 given. No declaration changes. The suite observes a start that composes its
 environment.
 
+## Version 0.26.2
+
+A program may keep a secret --- a token, a password, a key --- in the store the
+environment keeps for its user: `openkal.secret` opens the store, puts, gets and
+removes a secret under a name of two parts (a service and an account), and never
+waits for a person: a store that is locked, has nowhere yet to keep a secret, or
+would ask the user is `kal_err_again`, and one the session does not have is
+`kal_err_not_found` (clause 11, entry 67). A secret is the user's, not the
+program's: a later build of the program, and an image under a newer loader, read
+it. The interface is optional and a patch addition: an implementation of 0.26.1
+that does not provide it conforms unchanged, and an image that imports it weakly
+runs under a loader without it. openkal-linux (the Secret Service),
+openkal-macos (the keychain, through the system's own tool) and openkal-windows
+(Credential Manager) provide it; the suite's `secret` feature examines it, and
+writes into a store only when `OPENKAL_CONFORMANCE_SECRET=1`.
+
 ## How a program uses openkal
 
 A program declares two dependencies. The first fixes the version of the contract
@@ -137,16 +158,16 @@ conditional on the target.
 
 ```toml
 [dependencies]
-openkal = "0.26.0"
+openkal = "0.26.2"
 
 [target.'cfg(os = "linux")'.dependencies]
-openkal-linux = "0.27.0"
+openkal-linux = "0.27.4"
 
 [target.'cfg(os = "macos")'.dependencies]
-openkal-macos = "0.24.0"
+openkal-macos = "0.24.3"
 
 [target.'cfg(windows)'.dependencies]
-openkal-windows = "0.23.0"
+openkal-windows = "0.23.3"
 ```
 
 The program imports the interface and names no implementation.

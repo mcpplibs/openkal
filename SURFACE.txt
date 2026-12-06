@@ -1,4 +1,4 @@
-# The C surface of openkal 0.26.0, one name per line.
+# The C surface of openkal 0.26.2, one name per line.
 #
 # This file is normative and is the single source consulted by clause 9. A
 # conforming implementation exports the names of the interfaces it provides
@@ -194,3 +194,9 @@ kal_prof_touch_take
 # openkal.debug
 kal_debug_props
 kal_debug_symbolize
+# openkal.secret
+kal_secret_close
+kal_secret_get
+kal_secret_open
+kal_secret_put
+kal_secret_remove

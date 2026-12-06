@@ -76,6 +76,9 @@ static_assert(kal::macros::KAL_DEBUG_PROP_FAULT_REPORT_M == 1u);
 static_assert(kal::macros::KAL_PROF_PROP_SAMPLES_M == 1u);
 static_assert(kal::macros::KAL_PROF_PROP_TOUCHES_M == 2u);
 static_assert(kal::macros::KAL_PROF_SAMPLE_DEPTH_M == 64u);
+static_assert(kal::macros::KAL_SECRET_NAME_MAX_M == 255u);
+static_assert(kal::macros::KAL_SECRET_MIN_CAPACITY_M == 1024u);
+static_assert(kal::macros::KAL_IFACE_SECRET_M == (kal_uintptr)1u << 19);
 
 }  // namespace
 
