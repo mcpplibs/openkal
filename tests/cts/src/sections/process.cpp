@@ -646,6 +646,97 @@ void run() {
             }
         }
 
+        // A UNIT IN THE TERMINAL'S FOREGROUND, AND A PROGRAM WITHOUT A
+        // CONTROLLING TERMINAL (0.27, clauses 7.20 and 7.21). What is portable to
+        // observe: the refusals every implementation makes alike, a start that
+        // honours each flag where no terminal is involved, and the refusal of
+        // an implementation that claims neither. Giving and taking back a
+        // foreground, and a terminal that cannot be reached, need a terminal the
+        // suite cannot make; each implementation observes them in its own tests.
+        {
+            const kal_uintptr nulls = (kal::process::null_in_flag | kal::process::null_out_flag
+                                       | kal::process::null_err_flag).bits;
+            const kal_spawn_streams inherit{ {0}, {0}, {0} };
+            const kal_uintptr fg = kal::process::foreground_flag.bits;
+            const kal_uintptr nt = kal::process::no_terminal_flag.bits;
+            auto refused_start = [&](kal_job* unit, kal_uintptr flags) {
+                kal_process p{};
+                const char* argv[1] = { "x" };
+                const kal_uintptr lens[1] = { 1 };
+                const kal_spawn how{ kal::fs::working(), kal::fs::working(), unit, nullptr, 0, flags };
+                return kal_process_spawn(&how, "x", 1, argv, lens, 1, nullptr, nullptr, 0, nullptr, &p);
+            };
+            const bool units = kal::process::has(kal::process::job);
+            if (kal::process::has(kal::process::foreground)) {
+                observe(kind::behaviour, refused_start(nullptr, fg) == kal_err_invalid,
+                        "a foreground asked for without a unit is invalid");
+                if (units && kal::process::has(kal::process::null_streams)) {
+                    kal_job unit{};
+                    int spawned = -1, status = -1, terminated = -1;
+                    const bool ran = start_copy_in_unit_with(argument_for(errand::exit_with_33), unit,
+                                                             fg | nulls, inherit, spawned, status, terminated);
+                    observe(kind::behaviour, ran && spawned == kal_ok && terminated == 0 && status == 33,
+                            "a unit asked to hold the foreground of no terminal starts and runs");
+                    if (unit.h != 0) kal_process_job_close(unit);
+                } else {
+                    unobserved(kind::behaviour, "a unit asked to hold the foreground of no terminal starts and runs",
+                               "the implementation claims no unit or no null streams");
+                }
+                kal_stream mine{}, theirs{};
+                if (kal::process::has(kal::process::channel) && kal_process_channel(&mine, &theirs) == kal_ok) {
+                    observe(kind::behaviour, kal_process_job_foreground(mine, nullptr) == kal_err_invalid,
+                            "the foreground of a stream that is not a terminal is invalid");
+                    kal_process_channel_close(theirs);
+                    kal_process_channel_close(mine);
+                } else {
+                    unobserved(kind::behaviour, "the foreground of a stream that is not a terminal is invalid",
+                               "the implementation provides no channel");
+                }
+            } else {
+                observe(kind::behaviour, refused_start(nullptr, fg) == kal_err_not_supported,
+                        "a foreground this implementation cannot give is refused, not ignored");
+                observe(kind::behaviour, kal_process_job_foreground(kal_stream{}, nullptr) == kal_err_not_supported,
+                        "and so is the operation that takes it back");
+            }
+            if (kal::process::has(kal::process::no_terminal)) {
+                observe(kind::behaviour, refused_start(nullptr, nt | fg) == kal_err_invalid,
+                        "no controlling terminal and the foreground of one is invalid");
+                if (kal::process::has(kal::process::null_streams)) {
+                    int spawned = -1, status = -1, terminated = -1;
+                    const bool ran = start_copy_with(argument_for(errand::exit_with_33), nt | nulls,
+                                                     inherit, spawned, status, terminated);
+                    observe(kind::behaviour, ran && spawned == kal_ok && terminated == 0 && status == 33,
+                            "a program started without a controlling terminal runs");
+                    if (units) {
+                        kal_job unit{};
+                        spawned = -1;
+                        start_copy_in_unit_with(argument_for(errand::exit_with_33), unit, nt | nulls,
+                                                inherit, spawned, status, terminated);
+                        observe(kind::behaviour, spawned == kal_ok && unit.h != 0,
+                                "it may form a new unit, of which it is the first member");
+                        if (unit.h != 0) {
+                            kal_job joined = unit;
+                            spawned = -1;
+                            start_copy_in_unit_with(argument_for(errand::exit_with_33), joined, nt | nulls,
+                                                    inherit, spawned, status, terminated);
+                            observe(kind::behaviour, spawned == kal_err_invalid,
+                                    "and may not join a unit that exists");
+                            kal_process_job_close(unit);
+                        }
+                    } else {
+                        unobserved(kind::behaviour, "it may form a new unit, of which it is the first member",
+                                   "the implementation claims no unit");
+                    }
+                } else {
+                    unobserved(kind::behaviour, "a program started without a controlling terminal runs",
+                               "the implementation claims no null streams");
+                }
+            } else {
+                observe(kind::behaviour, refused_start(nullptr, nt) == kal_err_not_supported,
+                        "a start without a controlling terminal this implementation cannot make is refused");
+            }
+        }
+
         // THE UNIT IS ASKED FOR BY A POINTER AND NOT BY A FLAG, so an
         // implementation that cannot form one refuses a NON-NULL `job' --- there
         // is no bit to set and none to test.

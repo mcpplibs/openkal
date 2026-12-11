@@ -120,6 +120,13 @@ bool start_copy_granting_with(const char* errand_argument, const kal_preopen* gr
                               kal_uintptr count, kal_uintptr flags, const kal_spawn_streams& streams,
                               int& spawned, int& status, int& terminated);
 
+// The same, in the unit `unit' names (a word of zero forms a new one and
+// receives its identity), with the given flags and streams (0.27: a unit in the
+// terminal's foreground, a program without a controlling terminal).
+bool start_copy_in_unit_with(const char* errand_argument, kal_job& unit, kal_uintptr flags,
+                             const kal_spawn_streams& streams, int& spawned,
+                             int& status, int& terminated);
+
 // The same, with the vector and the environment given whole (clause 7.6,
 // 0.26): `argv[0]' and `argv[1]' are the copy's name and its errand.
 bool start_copy_given(const char** argv, const kal_uintptr* lens, kal_uintptr count,

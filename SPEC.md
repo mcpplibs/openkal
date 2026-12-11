@@ -1,4 +1,4 @@
-# openkal Specification, version 0.26.2
+# openkal Specification, version 0.27.0
 
 ## 1. Scope
 
@@ -1218,6 +1218,63 @@ mean the same under the property as without it. An implementation that does not
 claim the property starts a program that runs alongside its starter, as before.
 Clause 11, entry 61.
 
+### 7.20 A unit in the terminal's foreground
+
+An implementation claiming `KAL_PROCESS_PROP_FOREGROUND` shall honour
+`KAL_SPAWN_FOREGROUND` and answer `kal_process_job_foreground`.
+
+Where a unit is a process group, entering one leaves the terminal's foreground
+group (the comment of `kal_spawn.job`), and a member that then reads the
+terminal or changes its mode is stopped by the environment. A caller that starts
+an interactive program in a unit of its own --- a runner with a deadline, which
+needs the unit to end the program and everything it started --- must therefore
+give the unit the foreground, and must give it before the program runs: a
+program that touched the terminal first is already stopped, and giving the
+foreground afterwards does not resume it. `KAL_SPAWN_FOREGROUND` asks the
+implementation to give it at the start, where the started side is the
+implementation's; the caller takes it back with `kal_process_job_foreground`
+once the program has ended.
+
+Neither ever takes the foreground from a program that is running. The flag and
+the operation pass it on to a unit only where the caller's unit holds it; the
+operation takes it back only where the unit that holds it has no member left,
+that is, where the program it was given to has ended. A program in the background
+of a terminal that took its foreground would take it from the program the person
+is using; the flag then changes nothing, and the operation reports
+`kal_err_permission`. Both conditions are read from the terminal and the units as
+they are, so nothing is kept between the start and the call, and a caller that
+does not take the foreground back leaves the terminal as a shell that did not
+would.
+
+An environment whose terminal has no foreground --- every program attached to it
+reads and writes it alike --- claims the property and performs both as nothing:
+what they promise, that the unit may use the terminal, holds there without an
+act. Clause 11, entry 68.
+
+### 7.21 A started program without a controlling terminal
+
+An implementation claiming `KAL_PROCESS_PROP_NO_TERMINAL` shall honour
+`KAL_SPAWN_NO_TERMINAL`: the started program has no controlling terminal, and a
+terminal it was not given as one of its three streams cannot be reached by it,
+by name or otherwise. A question it would ask of a person --- a password read
+from the terminal rather than from its input --- fails at once instead of
+waiting where nobody answers.
+
+This is clause 7.13 applied to the one handle an environment lets a program reach
+by a name instead of receiving it: a program started for nobody, with the null
+device as its input, still reached its caller's terminal that way and waited on
+it.
+
+The flag is refused, `kal_err_invalid`, in three cases, on every implementation:
+where one of the three streams the program receives is a terminal, since it would
+then be given one; with `KAL_SPAWN_FOREGROUND`, since it would hold one; and with
+a `job` that names an existing unit. The last is needed where a unit is a process
+group --- a program without a controlling terminal leads a session of its own,
+and a session cannot hold another session's group --- and is stated for every
+implementation so that a combination is not accepted on one system and refused on
+another (clause 6.4). Forming a new unit is allowed: the started program is its
+first member. Clause 11, entry 69.
+
 ## 8. Evolution
 
 Each interface is versioned independently. A revision may add declarations and
@@ -2391,6 +2448,37 @@ The following are recorded so that they are not mistaken for oversights.
     `kal_interfaces`. The suite's section is the feature `secret`, outside
     `optional`, and writes into a store only when `OPENKAL_CONFORMANCE_SECRET`
     is `1`: the store is the user's own.
+
+68. **A unit in the terminal's foreground.** **Specified in 0.27**, clause 7.20,
+    as `KAL_SPAWN_FOREGROUND` and `kal_process_job_foreground`. The comment of
+    `kal_spawn.job` recorded the cost since 0.11 --- an interactive caller must
+    never be given a unit silently --- and left the caller no way to pay it: a
+    runner that ends a program and what it started after a deadline needs the
+    unit, and the program it runs may be an editor or an installer drawing
+    progress, which the environment stops the first time it touches the
+    terminal. Three ordinary programs cannot be written above the interface
+    without it (the test of clause 7.11): a shell, a runner with a deadline, and
+    a supervisor that runs a person's command and ends it whole. The natural
+    shapes: where the unit is a process group, the started side sets the
+    terminal's foreground group before it replaces itself and the caller sets it
+    back after the wait, as a shell does on both sides; where the environment's
+    terminal has no foreground, nothing is done and the promise holds. A flag
+    and a stateless operation rather than an operation alone, because the
+    started side is the implementation's (the race recorded at clause 7.20);
+    rather than a flag alone, because giving the foreground back needs nothing
+    to have been kept.
+
+69. **A started program without a controlling terminal.** **Specified in
+    0.27**, clause 7.21, as `KAL_SPAWN_NO_TERMINAL`. A program started for
+    nobody --- a repair, a step run from a service, an agent's command --- was
+    given the null device as its input and still reached its caller's terminal
+    by name, and a password prompt in it waited where nobody answered. The
+    natural shapes: a new session where the environment has sessions; a start
+    without a console where the environment attaches programs to one. The
+    refusals of clause 7.21 make the observable outcome the same on both: on the
+    second kind, a program without a console cannot use a console handle it is
+    given, so a terminal among its streams would work on one system and fail on
+    the other.
 
 ## 12. Images
 

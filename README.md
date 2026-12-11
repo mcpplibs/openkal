@@ -150,6 +150,21 @@ openkal-macos (the keychain, through the system's own tool) and openkal-windows
 (Credential Manager) provide it; the suite's `secret` feature examines it, and
 writes into a store only when `OPENKAL_CONFORMANCE_SECRET=1`.
 
+## Version 0.27.0
+
+Two things a runner, a shell and a supervisor need of a started program and its
+unit. `KAL_SPAWN_FOREGROUND` gives the started program's unit the foreground of
+its terminal before it runs, and `kal_process_job_foreground` takes it back: a
+program run in a unit of its own --- to be ended whole after a deadline --- is no
+longer stopped the first time it reads the terminal (clause 7.20, entry 68).
+`KAL_SPAWN_NO_TERMINAL` starts a program without a controlling terminal, so a
+question it would ask a person fails at once instead of waiting where nobody
+answers (clause 7.21, entry 69). Both are optional properties of
+`openkal.process` (`KAL_PROCESS_PROP_FOREGROUND`, `KAL_PROCESS_PROP_NO_TERMINAL`);
+an implementation that does not claim them refuses the flags and starts nothing.
+openkal-linux, openkal-macos and openkal-windows claim both; on Windows, whose
+console has no foreground, the first holds without an act.
+
 ## How a program uses openkal
 
 A program declares two dependencies. The first fixes the version of the contract
@@ -158,7 +173,7 @@ conditional on the target.
 
 ```toml
 [dependencies]
-openkal = "0.26.2"
+openkal = "0.27.0"
 
 [target.'cfg(os = "linux")'.dependencies]
 openkal-linux = "0.27.4"
