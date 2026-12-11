@@ -171,7 +171,11 @@ channel is a pair of endpoints that carries messages, each of bytes and of the
 handles sent with them --- a stream, a directory, a file, another channel ---
 received whole or not at all. It reaches a started program where a stream goes
 (`kal_channel_stream`), and the started program takes it back (`kal_channel_adopt`);
-every further grant is a message on it, so the start does not grow. The property
+every further grant is a message on it, so the start does not grow. A program
+that started neither reaches the other at a name in a directory both hold
+(`kal_channel_listen_at`, `kal_channel_accept`, `kal_channel_connect_at`, the
+rendezvous of entry 27 for a channel), so a service is reached by whoever holds
+its directory. The property
 says whether a unit holds its members, so that whoever runs programs on another's
 behalf knows whether a unit's reference can be relied upon. An interface and a
 property an implementation may decline are what clause 8 lets a patch add.

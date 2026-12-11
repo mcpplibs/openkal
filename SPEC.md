@@ -1300,6 +1300,20 @@ that stream as the channel it is (`kal_channel_adopt`). Every further grant to a
 running program --- the named grant clause 11 entry 18 describes --- is a
 message on such a channel, so the start itself does not grow.
 
+A channel also reaches a program that neither started the other nor was given an
+end by it: at a name in a directory (`kal_channel_listen_at`,
+`kal_channel_connect_at`), with the rules of clause 11 entry 27 for the name ---
+one component, created by the listener and refused with `kal_err_exists` where
+it is, left behind when the listener closes, `kal_err_not_found` where nothing
+listens, `KAL_FS_PROP_LOCAL_ENDPOINT` on the directory. A connector may send
+before it is accepted; what it sent is received once `kal_channel_accept` gives
+the other end. Reaching the name is the right to connect, so the directory is
+what is granted. Its shape follows the pair's (below): a listening local socket
+of the same kind where sockets carry descriptors; where they do not, a local socket
+at the name over which the connector conveys one end of a pair it made, taken out
+of the connector by the acceptor, which names the connector by what the socket
+reports of its peer and not by anything the connector says.
+
 The natural shapes (clause 7.1): where local sockets carry descriptors, a pair of
 them that keeps message boundaries and the environment's own transfer of
 descriptors; where pipes carry messages and a handle is duplicated between
@@ -2539,6 +2553,13 @@ The following are recorded so that they are not mistaken for oversights.
     unit's reference may be relied upon to say whom a program runs for, which an
     environment that runs programs for agents needs before it chooses how to
     isolate them, and which one kind of environment gives and the other cannot.
+    The channel is also reached by a name (`kal_channel_listen_at`,
+    `kal_channel_accept`, `kal_channel_connect_at`): two of the three programs
+    meet a party they did not start --- a program that joins a session already
+    running, an image that asks the program it was started beside --- and a pair
+    reaches only a program its maker starts. The rendezvous is entry 27's, for a
+    channel, so reaching a service is decided by who holds the directory, as
+    every grant is.
 
 ## 12. Images
 

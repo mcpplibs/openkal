@@ -4,6 +4,7 @@ import openkal.types;
 import openkal.stream;
 import openkal.process;
 import openkal.channel;
+import openkal.fs;      // a channel reached by a name is in a directory
 import okc.report;
 import okc.spec;
 
@@ -131,6 +132,68 @@ void handles() {
     kal_channel_close(d);
 }
 
+// A CHANNEL REACHED BY A NAME, where the working directory's volume claims
+// local endpoints: what a connector sends before it is accepted is received
+// once it is, with its handles, and the name's rules are entry 27's.
+void rendezvous() {
+    const kal_dir here = kal::fs::working();
+    const char name[] = "okc-channel-rendezvous";
+    const kal_uintptr len = sizeof name - 1;
+    if ((kal_fs_props(here) & kal::fs::local_endpoint.bits) == 0) {
+        unobserved(kind::behaviour, "a channel reached by a name",
+                   "the working directory does not claim KAL_FS_PROP_LOCAL_ENDPOINT");
+        return;
+    }
+    kal_fs_remove(here, name, len);
+    kal_channel_listener l{};
+    const int lr = kal_channel_listen_at(here, name, len, &l);
+    observe(kind::behaviour, lr == kal_ok, "a channel listener is opened at a name");
+    if (lr == kal_ok) {
+        kal_channel_listener second{};
+        observe(kind::behaviour, kal_channel_listen_at(here, name, len, &second) == kal_err_exists,
+                "a second listener at the same name is refused with kal_err_exists");
+        kal_channel c{}, s{};
+        const int cr = kal_channel_connect_at(here, name, len, &c);
+        observe(kind::behaviour, cr == kal_ok, "a channel is connected at the name");
+        if (cr == kal_ok) {
+            kal_channel x{}, y{};
+            const bool paired = kal_channel_pair(&x, &y) == kal_ok;
+            const kal_carried carried{ kal::channel::carry_channel, y.h };
+            observe(kind::behaviour, paired && kal_channel_send(c, "hello", 5, &carried, 1) == kal_ok,
+                    "the connector sends a message with a handle before it is accepted");
+            if (paired) kal_channel_close(y);
+            const int ar = kal_channel_accept(l, &s);
+            observe(kind::behaviour, ar == kal_ok, "the listener accepts the connector");
+            if (ar == kal_ok) {
+                char buf[16];
+                kal_carried got[2]{};
+                kal_uintptr n = 0, count = 0;
+                const bool received = kal_channel_receive(s, buf, sizeof buf, &n, got, 2, &count) == kal_ok
+                    && n == 5 && same(buf, "hello", 5) && count == 1 && got[0].kind == kal::channel::carry_channel;
+                observe(kind::behaviour, received, "and receives what was sent before, with its handle");
+                if (received) {
+                    const kal_channel copy{ got[0].h };
+                    observe(kind::behaviour, paired && round_trip(x, copy, "far", 3),
+                            "the handle carried through a connection made at a name speaks to its peer");
+                    kal_channel_close(copy);
+                }
+                observe(kind::behaviour, round_trip(s, c, "back", 4), "the accepted end answers the connector");
+                kal_channel_close(s);
+                char rest[4];
+                observe(kind::behaviour, kal_channel_receive(c, rest, sizeof rest, &n, nullptr, 0, &count) == kal_err_closed,
+                        "the accepted end closed is the connector's kal_err_closed");
+            }
+            if (paired) kal_channel_close(x);
+            kal_channel_close(c);
+        }
+        kal_channel_listener_close(l);
+    }
+    kal_fs_remove(here, name, len);
+    kal_channel none{};
+    observe(kind::behaviour, kal_channel_connect_at(here, name, len, &none) == kal_err_not_found,
+            "a channel connected at a name nothing listens at is kal_err_not_found");
+}
+
 }  // namespace
 #endif
 
@@ -146,6 +209,7 @@ void run() {
             "a message carries at least 4096 bytes and 16 handles");
     messages();
     handles();
+    rendezvous();
 #endif
 }
 

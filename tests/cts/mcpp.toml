@@ -98,8 +98,9 @@ foreground = ["process"]
 # A CHANNEL THAT CARRIES HANDLES (version 0.26.3, clause 7.22). An optional
 # interface added by a patch release (clause 8), so not in `optional': an
 # implementation of 0.26.2 has none of its names. It carries a stream made by
-# `kal_process_channel', so it examines process too.
-channel  = ["process"]
+# `kal_process_channel', so it examines process too, and is reached by a name
+# in a directory, so fs.
+channel  = ["process", "fs"]
 
 # `hosted' AND `standard' WERE HERE AND ARE GONE, BECAUSE THE SPECIFICATION'S
 # OWN NAME FOR THAT SET IS GONE.

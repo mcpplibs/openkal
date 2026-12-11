@@ -87,6 +87,33 @@ struct kal_stream kal_channel_stream(struct kal_channel);
  * the caller's to release; the stream is not used again. */
 int kal_channel_adopt(struct kal_stream, struct kal_channel* out);
 
+/* A CHANNEL REACHED BY A NAME. A program that is already running reaches
+ * another, which it did not start and was not given an end by, at a name in a
+ * directory both were granted: the rendezvous `kal_net_listen_at' gives a byte
+ * stream (clause 11 entry 27), for a channel. Reaching the name is the right to
+ * connect, so whoever may reach a service is decided by who holds the directory,
+ * as for every grant (clause 7.13). The rules of the name are entry 27's: one
+ * component; `kal_channel_listen_at' creates it and fails with kal_err_exists
+ * where it is, a name a listener that has ended left behind included, which a
+ * caller removes with `kal_fs_remove'; closing a listener does not remove it;
+ * `kal_channel_connect_at' reports kal_err_not_found where nothing listens; a
+ * directory that cannot hold such a name, by KAL_FS_PROP_LOCAL_ENDPOINT, is
+ * kal_err_not_supported, and a name the environment cannot place kal_err_invalid. */
+struct kal_channel_listener { kal_uintptr h; };
+
+int kal_channel_listen_at(struct kal_dir base, const char* name, kal_uintptr len,
+                          struct kal_channel_listener* out);
+
+/* The next program that connected, as one end of a channel whose other end is
+ * that program's; waits for one. */
+int kal_channel_accept(struct kal_channel_listener l, struct kal_channel* out);
+
+/* One end of a channel whose other end a listener at the name accepts. */
+int kal_channel_connect_at(struct kal_dir base, const char* name, kal_uintptr len,
+                           struct kal_channel* out);
+
+void kal_channel_listener_close(struct kal_channel_listener l);
+
 #ifdef __cplusplus
 }
 #endif
