@@ -189,6 +189,22 @@ void rendezvous() {
         kal_channel_listener_close(l);
     }
     kal_fs_remove(here, name, len);
+
+    // A connection never accepted ends with the listener.
+    kal_channel_listener lone{};
+    if (kal_channel_listen_at(here, name, len, &lone) == kal_ok) {
+        kal_channel waiting{};
+        const bool made = kal_channel_connect_at(here, name, len, &waiting) == kal_ok;
+        kal_channel_listener_close(lone);
+        char b[4];
+        kal_uintptr n = 0, count = 0;
+        observe(kind::behaviour,
+                made && kal_channel_receive(waiting, b, sizeof b, &n, nullptr, 0, &count) == kal_err_closed,
+                "a connection the listener never accepted ends, kal_err_closed, when the listener closes");
+        if (made) kal_channel_close(waiting);
+        kal_fs_remove(here, name, len);
+    }
+
     kal_channel none{};
     observe(kind::behaviour, kal_channel_connect_at(here, name, len, &none) == kal_err_not_found,
             "a channel connected at a name nothing listens at is kal_err_not_found");

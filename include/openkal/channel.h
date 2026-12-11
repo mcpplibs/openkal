@@ -97,6 +97,8 @@ int kal_channel_adopt(struct kal_stream, struct kal_channel* out);
  * where it is, a name a listener that has ended left behind included, which a
  * caller removes with `kal_fs_remove'; closing a listener does not remove it;
  * `kal_channel_connect_at' reports kal_err_not_found where nothing listens; a
+ * connection never accepted ends, kal_err_closed at the connector, when the
+ * listener closes or its program ends; a
  * directory that cannot hold such a name, by KAL_FS_PROP_LOCAL_ENDPOINT, is
  * kal_err_not_supported, and a name the environment cannot place kal_err_invalid. */
 struct kal_channel_listener { kal_uintptr h; };

@@ -1309,10 +1309,12 @@ listens, `KAL_FS_PROP_LOCAL_ENDPOINT` on the directory. A connector may send
 before it is accepted; what it sent is received once `kal_channel_accept` gives
 the other end. Reaching the name is the right to connect, so the directory is
 what is granted. Its shape follows the pair's (below): a listening local socket
-of the same kind where sockets carry descriptors; where they do not, a local socket
-at the name over which the connector conveys one end of a pair it made, taken out
-of the connector by the acceptor, which names the connector by what the socket
-reports of its peer and not by anything the connector says.
+of the same kind where sockets carry descriptors; where messages travel on pipes,
+a pipe of the listener's own whose name it writes into a file at the name, so
+that reaching the directory is what lets a program open the pipe. Either way no
+handle crosses at the rendezvous, and a connection the listener never accepted
+ends when the listener closes or its program ends: the connector's end then
+reports `kal_err_closed`.
 
 The natural shapes (clause 7.1): where local sockets carry descriptors, a pair of
 them that keeps message boundaries and the environment's own transfer of
