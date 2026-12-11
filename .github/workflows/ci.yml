@@ -366,8 +366,8 @@ jobs:
           # deviation: a set that demanded every one of them from every
           # implementation would report a link failure where the specification
           # says there is nothing to report.
-          - { os: ubuntu-24.04, toolchain: 'gcc@16.1.0',  implementation: openkal-linux,   features: 'full,optional,secret,foreground' }
-          - { os: ubuntu-24.04, toolchain: 'llvm@22.1.8', implementation: openkal-linux,   features: 'full,optional,secret,foreground' }
+          - { os: ubuntu-24.04, toolchain: 'gcc@16.1.0',  implementation: openkal-linux,   features: 'full,optional,secret,foreground,channel' }
+          - { os: ubuntu-24.04, toolchain: 'llvm@22.1.8', implementation: openkal-linux,   features: 'full,optional,secret,foreground,channel' }
           - { os: macos-15,     toolchain: 'llvm@20.1.7', implementation: openkal-macos,   features: 'full,optional,secret,foreground' }
           - { os: windows-2022, toolchain: 'llvm@20.1.7', implementation: openkal-windows, features: 'full,region,exec,map,secret,foreground' }
           - { os: windows-2022, toolchain: 'msvc@system', implementation: openkal-windows, features: 'full,region,exec,map,secret,foreground' }
