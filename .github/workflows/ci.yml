@@ -586,6 +586,8 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$RUNNER_OS" = Linux ]; then
+            # The runner image's lists age: an install from them alone meets 404s.
+            sudo apt-get update -qq > /dev/null
             sudo apt-get install -y -qq dbus-daemon gnome-keyring > /dev/null
             bash .impl/tools/scratch-secret-service.sh start "$RUNNER_TEMP/secret-service" \
               | sed -E "s/^export ([A-Z_]+)='?([^']*)'?$/\1=\2/" >> "$GITHUB_ENV"
