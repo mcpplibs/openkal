@@ -201,3 +201,11 @@ kal_secret_get
 kal_secret_open
 kal_secret_put
 kal_secret_remove
+# openkal.channel
+kal_channel_adopt
+kal_channel_close
+kal_channel_limits
+kal_channel_pair
+kal_channel_receive
+kal_channel_send
+kal_channel_stream

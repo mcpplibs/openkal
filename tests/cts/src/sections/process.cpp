@@ -529,7 +529,8 @@ void run() {
                                     | kal::process::null_streams
                                     | kal::process::confine | kal::process::job_observe
                                     | kal::process::runs_to_end
-                                    | kal::process::foreground | kal::process::no_terminal).bits;
+                                    | kal::process::foreground | kal::process::no_terminal
+                                    | kal::process::unit_held).bits;
         observe(kind::abi, sizeof(kal_preopen) == 3 * sizeof(kal_uintptr),
                 "a directory grant occupies three machine words");
         observe(kind::abi, sizeof(kal_spawn) == 6 * sizeof(kal_uintptr),

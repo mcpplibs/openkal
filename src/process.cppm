@@ -98,6 +98,7 @@ inline constexpr props job_observe   {KAL_PROCESS_PROP_JOB_OBSERVE};   // 0.24
 inline constexpr props runs_to_end   {KAL_PROCESS_PROP_RUNS_TO_END};   // 0.25.1
 inline constexpr props foreground    {KAL_PROCESS_PROP_FOREGROUND};    // 0.26.3
 inline constexpr props no_terminal   {KAL_PROCESS_PROP_NO_TERMINAL};   // 0.26.3
+inline constexpr props unit_held     {KAL_PROCESS_PROP_UNIT_HELD};     // 0.26.3
 namespace job_state {
 inline constexpr kal_u32 unknown = KAL_JOB_UNKNOWN;
 inline constexpr kal_u32 occupied = KAL_JOB_OCCUPIED;

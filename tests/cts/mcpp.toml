@@ -95,6 +95,11 @@ secret   = ["env", "random"]
 # that named it would turn that permitted absence into a link failure. The
 # flags beside it are observed without the feature, since naming a bit links.
 foreground = ["process"]
+# A CHANNEL THAT CARRIES HANDLES (version 0.26.3, clause 7.22). An optional
+# interface added by a patch release (clause 8), so not in `optional': an
+# implementation of 0.26.2 has none of its names. It carries a stream made by
+# `kal_process_channel', so it examines process too.
+channel  = ["process"]
 
 # `hosted' AND `standard' WERE HERE AND ARE GONE, BECAUSE THE SPECIFICATION'S
 # OWN NAME FOR THAT SET IS GONE.

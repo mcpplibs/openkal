@@ -89,12 +89,13 @@ provides an interface in whole or not at all.
 | `openkal.prof` | what a program states about its own work to a measurement | optional | ✓ | ✓ | ✓ |
 | `openkal.debug` | the name of an address in a program's own code | optional | ✓ | ✓ | ✓ |
 | `openkal.secret` | a secret the environment keeps for the user the program runs as | optional | ✓ | ✓ | ✓ |
+| `openkal.channel` | a pair of endpoints that carries messages of bytes and handles | optional | ✓ | ✓ | ✓ |
 | `openkal.event` | readiness of a set of resources | reserved | | | |
 
 Version 0.15 specifies the core and optional interfaces, version 0.18 adds
 `openkal.map` (clause 11, entry 40), and version 0.20 adds `openkal.region`,
 `openkal.prof` and `openkal.debug` (entries 44 and 45); versions 0.21 to 0.23 add no interface, and version 0.26.2 adds
-`openkal.secret` (entry 67). The reserved row is not specified, and its
+`openkal.secret` (entry 67), and version 0.26.3 adds `openkal.channel` (entry 70). The reserved row is not specified, and its
 name shall not be used for other purposes.
 
 The S, L and X columns state which boundaries an interface's declarations can
@@ -1279,6 +1280,41 @@ implementation so that a combination is not accepted on one system and refused o
 another (clause 6.4). Forming a new unit is allowed: the started program is its
 first member. Clause 11, entry 69.
 
+### 7.22 A channel that carries handles, and a unit that holds its members
+
+An implementation providing `openkal.channel` conveys messages between the two
+endpoints of a pair. A message is its bytes and the handles sent with it, and it
+is received whole or not at all: where the receiver's room is too small for its
+bytes or its handles, the receive reports `kal_err_no_space` together with what
+the message needs, and the message stays in the channel. Messages are received
+in the order sent. A handle sent remains the sender's; the receiver obtains a
+handle of its own to the same resource. A stream, a directory, a file and a
+channel may be carried --- each a thing clause 7.13 lets a program be granted;
+a program and a unit may not, because conveying either would convey the right to
+end a program the receiver did not start (`kal_process_open_id`).
+
+A channel reaches a started program without a new form of start, which clause
+11 entry 14 leaves no room for: one endpoint is placed where a stream goes
+(`kal_channel_stream` in a `kal_spawn_streams`), and the started program takes
+that stream as the channel it is (`kal_channel_adopt`). Every further grant to a
+running program --- the named grant clause 11 entry 18 describes --- is a
+message on such a channel, so the start itself does not grow.
+
+The natural shapes (clause 7.1): where local sockets carry descriptors, a pair of
+them that keeps message boundaries and the environment's own transfer of
+descriptors; where pipes carry messages and a handle is duplicated into another
+process, a message-mode pipe pair and a duplication into the process the pipe
+reports at its other end. Neither keeps a table of its own.
+
+An implementation claiming `KAL_PROCESS_PROP_UNIT_HELD` guarantees that a
+program in a unit, and every program it starts, cannot leave the unit by an
+operation of its own. A consumer that attributes a program to whoever its unit
+was formed for --- an environment that runs programs on behalf of an agent, under
+the reference of a declared unit --- relies on the attribution only where this is
+claimed, and otherwise obtains the guarantee from an environment that gives it.
+Where a unit is a process group that a member may leave, the property is not
+claimed. Clause 11, entry 70.
+
 ## 8. Evolution
 
 Each interface is versioned independently. A revision may add declarations and
@@ -1481,7 +1517,9 @@ The following are recorded so that they are not mistaken for oversights.
    interface performs with the compiler's own facilities. A sentence reading
    "openkal will not have fork" would have buried that distinction, and this
    entry exists so that it is not written.
-9. **Transfer of a handle between address spaces.** `kal_space_start` conveys no
+9. **Transfer of a handle between address spaces.** **Settled in 0.26.3** for
+   programs by `openkal.channel` (clause 7.22, entry 70); what follows is the
+   question as it stood. `kal_space_start` conveys no
    handle, and `kal_process_channel` conveys a stream only across a spawn. A
    general mechanism for passing a handle to a context in another space is not
    defined by this version. It is the question `openkal.space` reaches first and
@@ -1678,7 +1716,9 @@ The following are recorded so that they are not mistaken for oversights.
     measured, the shape consistent with this specification is the one
     `kal_preopen` has, a named grant rather than a numbered position. No
     consumer is silently wrong today: openkal-musl refuses the placement it
-    cannot express.
+    cannot express. **0.26.3** meets the need by composition rather
+    than in the start: a channel placed at a standard stream carries every
+    further grant as a named message (clause 7.22).
 19. **A stream handle of zero.** Recorded at `kal_spawn_streams` in 0.12 and not
     changed in 0.13. Zero denotes inheritance there and is a valid stream on an
     implementation whose streams are descriptors. The specification permits an
@@ -2483,6 +2523,19 @@ The following are recorded so that they are not mistaken for oversights.
     second kind, a program without a console cannot use a console handle it is
     given, so a terminal among its streams would work on one system and fail on
     the other.
+70. **A channel that carries handles, and a unit that holds its members.**
+    **Specified in 0.26.3**, clause 7.22, as the optional interface
+    `openkal.channel` and `KAL_PROCESS_PROP_UNIT_HELD`; it settles entry 9.
+    Three programs could not be written above the interface without the
+    channel: a session that hands the terminal it made to a program that joins
+    it, a machine that hands the buffer of its display to the window that shows
+    it, and an image that draws through a renderer on its host, which must pass
+    the buffers and fences of its drawing. Each is a protocol defined above this
+    specification; each needed a handle to cross between programs already
+    running. The property is a fact rather than an operation: it says whether a
+    unit's reference may be relied upon to say whom a program runs for, which an
+    environment that runs programs for agents needs before it chooses how to
+    isolate them, and which one kind of environment gives and the other cannot.
 
 ## 12. Images
 

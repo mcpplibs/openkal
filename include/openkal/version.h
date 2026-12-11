@@ -83,6 +83,7 @@
 #define KAL_IFACE_PROF     ((kal_u64)1u << 17)   /* version 0.20 */
 #define KAL_IFACE_DEBUG    ((kal_u64)1u << 18)   /* version 0.20 */
 #define KAL_IFACE_SECRET   ((kal_u64)1u << 19)   /* version 0.26.2 */
+#define KAL_IFACE_CHANNEL  ((kal_u64)1u << 20)   /* version 0.26.3 */
 
 #ifdef __cplusplus
 extern "C" {

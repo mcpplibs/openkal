@@ -36,6 +36,7 @@ undefined references, which is the intended outcome.
 | `openkal.prof` | `openkal/prof.h` | what a program states about its own work to a measurement | optional |
 | `openkal.debug` | `openkal/debug.h` | the name of an address in a program's own code | optional |
 | `openkal.secret` | `openkal/secret.h` | a secret the environment keeps for the user the program runs as | optional |
+| `openkal.channel` | `openkal/channel.h` | a pair of endpoints that carries messages of bytes and handles | optional |
 
 **There were three classes and there are two.** Version 0.8 named a middle
 one — *standard*, "an interface an implementation hosting a C library provides"
@@ -163,6 +164,17 @@ answers (clause 7.21, entry 69). Both are optional properties of
 `openkal.process` (`KAL_PROCESS_PROP_FOREGROUND`, `KAL_PROCESS_PROP_NO_TERMINAL`);
 an implementation that does not claim them refuses the flags and starts nothing, so
 this is a patch release (clause 8): an implementation of 0.26.2 conforms unchanged.
+
+A third addition is the optional interface `openkal.channel` and the property
+`KAL_PROCESS_PROP_UNIT_HELD` (clause 7.22, entry 70, which settles entry 9). A
+channel is a pair of endpoints that carries messages, each of bytes and of the
+handles sent with them --- a stream, a directory, a file, another channel ---
+received whole or not at all. It reaches a started program where a stream goes
+(`kal_channel_stream`), and the started program takes it back (`kal_channel_adopt`);
+every further grant is a message on it, so the start does not grow. The property
+says whether a unit holds its members, so that whoever runs programs on another's
+behalf knows whether a unit's reference can be relied upon. An interface and a
+property an implementation may decline are what clause 8 lets a patch add.
 The suite observes the operation under its `foreground` feature, named for an
 implementation that provides it.
 openkal-linux, openkal-macos and openkal-windows claim both; on Windows, whose

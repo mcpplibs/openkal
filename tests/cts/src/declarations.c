@@ -31,6 +31,13 @@ void okc_declarations_c(void)
 {
     (void)sizeof(&kal_abort);
     (void)sizeof(&kal_alloc);
+    (void)sizeof(&kal_channel_adopt);
+    (void)sizeof(&kal_channel_close);
+    (void)sizeof(&kal_channel_limits);
+    (void)sizeof(&kal_channel_pair);
+    (void)sizeof(&kal_channel_receive);
+    (void)sizeof(&kal_channel_send);
+    (void)sizeof(&kal_channel_stream);
     (void)sizeof(&kal_datagram_close);
     (void)sizeof(&kal_datagram_local);
     (void)sizeof(&kal_datagram_open);
@@ -202,6 +209,13 @@ void okc_declarations_c(void)
 #if defined(__ELF__)
 #pragma weak kal_abort
 #pragma weak kal_alloc
+#pragma weak kal_channel_adopt
+#pragma weak kal_channel_close
+#pragma weak kal_channel_limits
+#pragma weak kal_channel_pair
+#pragma weak kal_channel_receive
+#pragma weak kal_channel_send
+#pragma weak kal_channel_stream
 #pragma weak kal_datagram_close
 #pragma weak kal_datagram_local
 #pragma weak kal_datagram_open
@@ -373,6 +387,13 @@ unsigned long okc_names_reached(void)
 #if defined(__ELF__)
     n += (const void*)&kal_abort != 0;
     n += (const void*)&kal_alloc != 0;
+    n += (const void*)&kal_channel_adopt != 0;
+    n += (const void*)&kal_channel_close != 0;
+    n += (const void*)&kal_channel_limits != 0;
+    n += (const void*)&kal_channel_pair != 0;
+    n += (const void*)&kal_channel_receive != 0;
+    n += (const void*)&kal_channel_send != 0;
+    n += (const void*)&kal_channel_stream != 0;
     n += (const void*)&kal_datagram_close != 0;
     n += (const void*)&kal_datagram_local != 0;
     n += (const void*)&kal_datagram_open != 0;

@@ -115,6 +115,13 @@ struct kal_preopen {
 #define KAL_PROCESS_PROP_FOREGROUND     ((kal_uintptr)1u << 17)
 /* KAL_SPAWN_NO_TERMINAL is honoured. Clause 7.21. Version 0.26.3. */
 #define KAL_PROCESS_PROP_NO_TERMINAL    ((kal_uintptr)1u << 18)
+/* A UNIT HOLDS ITS MEMBERS: a program in a unit, and every program it starts,
+ * cannot leave it by any operation of its own. What a unit's reference says
+ * about who a program runs for can then be relied upon. An environment whose
+ * groups a member may leave does not claim it, and a consumer that needs the
+ * guarantee obtains it from an environment that gives it (clause 7.22).
+ * Version 0.26.3. */
+#define KAL_PROCESS_PROP_UNIT_HELD      ((kal_uintptr)1u << 19)
 
 /* HOW A PROGRAM IS STARTED, AND IT IS ONE OPERATION BECAUSE 0.11 STOPPED
  * MAKING IT A FAMILY.
