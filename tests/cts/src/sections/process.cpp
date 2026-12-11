@@ -649,7 +649,7 @@ void run() {
         }
 
         // A UNIT IN THE TERMINAL'S FOREGROUND, AND A PROGRAM WITHOUT A
-        // CONTROLLING TERMINAL (0.27, clauses 7.20 and 7.21). What is portable to
+        // CONTROLLING TERMINAL (0.26.3, clauses 7.20 and 7.21). What is portable to
         // observe: the refusals every implementation makes alike, a start that
         // honours each flag where no terminal is involved, and the refusal of
         // an implementation that claims neither. Giving and taking back a
@@ -684,6 +684,7 @@ void run() {
                     unobserved(kind::behaviour, "a unit asked to hold the foreground of no terminal starts and runs",
                                "the implementation claims no unit or no null streams");
                 }
+#ifdef MCPP_FEATURE_FOREGROUND
                 kal_stream mine{}, theirs{};
                 if (kal::process::has(kal::process::channel) && kal_process_channel(&mine, &theirs) == kal_ok) {
                     observe(kind::behaviour, kal_process_job_foreground(mine, nullptr) == kal_err_invalid,
@@ -694,11 +695,17 @@ void run() {
                     unobserved(kind::behaviour, "the foreground of a stream that is not a terminal is invalid",
                                "the implementation provides no channel");
                 }
+#else
+                unobserved(kind::behaviour, "the foreground of a stream that is not a terminal is invalid",
+                           "the feature `foreground' was not selected");
+#endif
             } else {
                 observe(kind::behaviour, refused_start(nullptr, fg) == kal_err_not_supported,
                         "a foreground this implementation cannot give is refused, not ignored");
+#ifdef MCPP_FEATURE_FOREGROUND
                 observe(kind::behaviour, kal_process_job_foreground(kal_stream{}, nullptr) == kal_err_not_supported,
                         "and so is the operation that takes it back");
+#endif
             }
             if (kal::process::has(kal::process::no_terminal)) {
                 observe(kind::behaviour, refused_start(nullptr, nt | fg) == kal_err_invalid,

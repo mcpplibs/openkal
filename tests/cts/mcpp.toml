@@ -18,7 +18,7 @@ repo        = "https://github.com/mcpplibs/openkal"
 # What it depends upon is therefore openkal and the language. The formatting in
 # okc.report is the price of that, and it is sixty lines.
 [dependencies]
-openkal = "0.27.0"
+openkal = "0.26.3"
 
 # The implementation under examination is not named here.
 #
@@ -89,6 +89,12 @@ debug    = []
 # the user's store, and names its secrets from the environment's source
 # (random), so that two runs on one machine never name one secret.
 secret   = ["env", "random"]
+# THE OPERATION THAT TAKES A TERMINAL'S FOREGROUND BACK (version 0.26.3,
+# `kal_process_job_foreground'). A patch addition (clause 8), so not in
+# `optional' either: an implementation of 0.26.2 does not define it, and a set
+# that named it would turn that permitted absence into a link failure. The
+# flags beside it are observed without the feature, since naming a bit links.
+foreground = ["process"]
 
 # `hosted' AND `standard' WERE HERE AND ARE GONE, BECAUSE THE SPECIFICATION'S
 # OWN NAME FOR THAT SET IS GONE.

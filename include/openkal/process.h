@@ -111,9 +111,9 @@ struct kal_preopen {
  * without TERMINATE and CHANNEL. Clause 7.19. Version 0.25.1. */
 #define KAL_PROCESS_PROP_RUNS_TO_END    ((kal_uintptr)1u << 16)
 /* KAL_SPAWN_FOREGROUND is honoured, and kal_process_job_foreground is answered.
- * Clause 7.20. Version 0.27. */
+ * Clause 7.20. Version 0.26.3. */
 #define KAL_PROCESS_PROP_FOREGROUND     ((kal_uintptr)1u << 17)
-/* KAL_SPAWN_NO_TERMINAL is honoured. Clause 7.21. Version 0.27. */
+/* KAL_SPAWN_NO_TERMINAL is honoured. Clause 7.21. Version 0.26.3. */
 #define KAL_PROCESS_PROP_NO_TERMINAL    ((kal_uintptr)1u << 18)
 
 /* HOW A PROGRAM IS STARTED, AND IT IS ONE OPERATION BECAUSE 0.11 STOPPED
@@ -313,7 +313,7 @@ struct kal_spawn {
 #define KAL_SPAWN_RESOURCES_PERFORMANCE ((kal_uintptr)1u << 7)
 #define KAL_SPAWN_RESOURCES_ECONOMY     ((kal_uintptr)1u << 8)
 
-/* THE STARTED PROGRAM'S UNIT HOLDS THE FOREGROUND OF ITS TERMINAL (version 0.27,
+/* THE STARTED PROGRAM'S UNIT HOLDS THE FOREGROUND OF ITS TERMINAL (version 0.26.3,
  * clause 7.20). Where the started program's input stream is a terminal and the
  * caller's unit holds that terminal's foreground, the started program's unit is
  * given it before the program runs its first instruction; otherwise the flag
@@ -332,7 +332,7 @@ struct kal_spawn {
  * and starts nothing. */
 #define KAL_SPAWN_FOREGROUND            ((kal_uintptr)1u << 9)
 
-/* THE STARTED PROGRAM HAS NO CONTROLLING TERMINAL (version 0.27, clause 7.21).
+/* THE STARTED PROGRAM HAS NO CONTROLLING TERMINAL (version 0.26.3, clause 7.21).
  * It cannot reach a terminal its caller did not give it: a question it would ask
  * of one --- a password, a confirmation --- fails at once instead of waiting
  * where nobody answers. What clause 7.13 requires of handles, for the terminal
@@ -681,7 +681,7 @@ int kal_process_job_terminate(struct kal_job);
 void kal_process_job_close(struct kal_job);
 
 /* Gives the foreground of the terminal `terminal' to `unit', or, with a null
- * `unit', to the unit the caller belongs to (version 0.27, clause 7.20).
+ * `unit', to the unit the caller belongs to (version 0.26.3, clause 7.20).
  *
  * WHAT A CALLER DOES WHEN THE PROGRAM IT GAVE THE FOREGROUND TO HAS ENDED: it
  * takes the foreground back. Stateless: the implementation keeps nothing between

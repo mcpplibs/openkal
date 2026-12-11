@@ -1,4 +1,4 @@
-# openkal Specification, version 0.27.0
+# openkal Specification, version 0.26.3
 
 ## 1. Scope
 
@@ -2453,7 +2453,7 @@ The following are recorded so that they are not mistaken for oversights.
     `optional`, and writes into a store only when `OPENKAL_CONFORMANCE_SECRET`
     is `1`: the store is the user's own.
 
-68. **A unit in the terminal's foreground.** **Specified in 0.27**, clause 7.20,
+68. **A unit in the terminal's foreground.** **Specified in 0.26.3**, clause 7.20,
     as `KAL_SPAWN_FOREGROUND` and `kal_process_job_foreground`. The comment of
     `kal_spawn.job` recorded the cost since 0.11 --- an interactive caller must
     never be given a unit silently --- and left the caller no way to pay it: a
@@ -2473,7 +2473,7 @@ The following are recorded so that they are not mistaken for oversights.
     to have been kept.
 
 69. **A started program without a controlling terminal.** **Specified in
-    0.27**, clause 7.21, as `KAL_SPAWN_NO_TERMINAL`. A program started for
+    0.26.3**, clause 7.21, as `KAL_SPAWN_NO_TERMINAL`. A program started for
     nobody --- a repair, a step run from a service, an agent's command --- was
     given the null device as its input and still reached its caller's terminal
     by name, and a password prompt in it waited where nobody answered. The

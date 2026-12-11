@@ -121,7 +121,7 @@ bool start_copy_granting_with(const char* errand_argument, const kal_preopen* gr
                               int& spawned, int& status, int& terminated);
 
 // The same, in the unit `unit' names (a word of zero forms a new one and
-// receives its identity), with the given flags and streams (0.27: a unit in the
+// receives its identity), with the given flags and streams (0.26.3: a unit in the
 // terminal's foreground, a program without a controlling terminal).
 bool start_copy_in_unit_with(const char* errand_argument, kal_job& unit, kal_uintptr flags,
                              const kal_spawn_streams& streams, int& spawned,
