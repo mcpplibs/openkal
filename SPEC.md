@@ -1302,9 +1302,12 @@ message on such a channel, so the start itself does not grow.
 
 The natural shapes (clause 7.1): where local sockets carry descriptors, a pair of
 them that keeps message boundaries and the environment's own transfer of
-descriptors; where pipes carry messages and a handle is duplicated into another
-process, a message-mode pipe pair and a duplication into the process the pipe
-reports at its other end. Neither keeps a table of its own.
+descriptors; where pipes carry messages and a handle is duplicated between
+processes, a message-mode pipe pair, the sender keeping a copy of each handle and
+naming itself, and the receiver duplicating the copies out of the sender --- not
+into the process the pipe reports at its other end, which is whoever opened that
+end, still after the end was handed to a started program. Neither keeps a table of
+its own.
 
 An implementation claiming `KAL_PROCESS_PROP_UNIT_HELD` guarantees that a
 program in a unit, and every program it starts, cannot leave the unit by an
