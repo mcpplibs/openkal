@@ -113,6 +113,7 @@ void run() {
                 {"openkal.timeout", kal::iface::timeout.bits}, {"openkal.map", kal::iface::map.bits},
                 {"openkal.region", kal::iface::region.bits},   {"openkal.prof", kal::iface::prof.bits},
                 {"openkal.debug", kal::iface::debug.bits},     {"openkal.secret", kal::iface::secret.bits},
+                {"openkal.channel", kal::iface::channel.bits},
             };
             kal_u64 stated = 0;
             bool known = true;

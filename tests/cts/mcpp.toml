@@ -1,7 +1,7 @@
 [package]
 namespace   = "mcpplibs"
 name        = "openkal-conformance"
-version     = "0.12.0"
+version     = "0.13.0"
 description = "The behavioural half of clause 9: a suite an implementation of openkal runs against itself, selectable to the interfaces it provides."
 license     = "Apache-2.0"
 authors     = ["mcpplibs"]
@@ -18,7 +18,7 @@ repo        = "https://github.com/mcpplibs/openkal"
 # What it depends upon is therefore openkal and the language. The formatting in
 # okc.report is the price of that, and it is sixty lines.
 [dependencies]
-openkal = "0.26.2"
+openkal = "0.26.3"
 
 # The implementation under examination is not named here.
 #
@@ -89,6 +89,18 @@ debug    = []
 # the user's store, and names its secrets from the environment's source
 # (random), so that two runs on one machine never name one secret.
 secret   = ["env", "random"]
+# THE OPERATION THAT TAKES A TERMINAL'S FOREGROUND BACK (version 0.26.3,
+# `kal_process_job_foreground'). A patch addition (clause 8), so not in
+# `optional' either: an implementation of 0.26.2 does not define it, and a set
+# that named it would turn that permitted absence into a link failure. The
+# flags beside it are observed without the feature, since naming a bit links.
+foreground = ["process"]
+# A CHANNEL THAT CARRIES HANDLES (version 0.26.3, clause 7.22). An optional
+# interface added by a patch release (clause 8), so not in `optional': an
+# implementation of 0.26.2 has none of its names. It carries a stream made by
+# `kal_process_channel', so it examines process too, and is reached by a name
+# in a directory, so fs.
+channel  = ["process", "fs"]
 
 # `hosted' AND `standard' WERE HERE AND ARE GONE, BECAUSE THE SPECIFICATION'S
 # OWN NAME FOR THAT SET IS GONE.

@@ -11,6 +11,7 @@
 // here too and the two cannot drift.
 module;
 #include <openkal/abort.h>
+#include <openkal/channel.h>
 #include <openkal/datagram.h>
 #include <openkal/debug.h>
 #include <openkal/env.h>
@@ -36,6 +37,10 @@ export module openkal.macros;
 export import openkal.types;
 
 export namespace kal::macros {
+inline constexpr kal_uintptr KAL_CARRY_CHANNEL_M                = (kal_uintptr)(KAL_CARRY_CHANNEL);
+inline constexpr kal_uintptr KAL_CARRY_DIR_M                    = (kal_uintptr)(KAL_CARRY_DIR);
+inline constexpr kal_uintptr KAL_CARRY_FILE_M                   = (kal_uintptr)(KAL_CARRY_FILE);
+inline constexpr kal_uintptr KAL_CARRY_STREAM_M                 = (kal_uintptr)(KAL_CARRY_STREAM);
 inline constexpr kal_uintptr KAL_DEBUG_PROP_FAULT_REPORT_M      = (kal_uintptr)(KAL_DEBUG_PROP_FAULT_REPORT);
 inline constexpr kal_uintptr KAL_DGRAM_PROP_BROADCAST_M         = (kal_uintptr)(KAL_DGRAM_PROP_BROADCAST);
 inline constexpr kal_uintptr KAL_DGRAM_PROP_IPV6_M              = (kal_uintptr)(KAL_DGRAM_PROP_IPV6);
@@ -73,6 +78,7 @@ inline constexpr kal_uintptr KAL_FS_PROP_RENAME_NO_REPLACE_M    = (kal_uintptr)(
 inline constexpr kal_uintptr KAL_FS_PROP_RESOLVED_NAME_M        = (kal_uintptr)(KAL_FS_PROP_RESOLVED_NAME);
 inline constexpr kal_uintptr KAL_FS_PROP_UNCHANGING_M           = (kal_uintptr)(KAL_FS_PROP_UNCHANGING);
 inline constexpr kal_uintptr KAL_IFACE_ABORT_M                  = (kal_uintptr)(KAL_IFACE_ABORT);
+inline constexpr kal_uintptr KAL_IFACE_CHANNEL_M                = (kal_uintptr)(KAL_IFACE_CHANNEL);
 inline constexpr kal_uintptr KAL_IFACE_DATAGRAM_M               = (kal_uintptr)(KAL_IFACE_DATAGRAM);
 inline constexpr kal_uintptr KAL_IFACE_DEBUG_M                  = (kal_uintptr)(KAL_IFACE_DEBUG);
 inline constexpr kal_uintptr KAL_IFACE_ENV_M                    = (kal_uintptr)(KAL_IFACE_ENV);
@@ -131,12 +137,14 @@ inline constexpr kal_uintptr KAL_PROCESS_PROP_BOUND_LIFETIME_M  = (kal_uintptr)(
 inline constexpr kal_uintptr KAL_PROCESS_PROP_CHANNEL_M         = (kal_uintptr)(KAL_PROCESS_PROP_CHANNEL);
 inline constexpr kal_uintptr KAL_PROCESS_PROP_CONFINE_M         = (kal_uintptr)(KAL_PROCESS_PROP_CONFINE);
 inline constexpr kal_uintptr KAL_PROCESS_PROP_EXIT_STATUS_M     = (kal_uintptr)(KAL_PROCESS_PROP_EXIT_STATUS);
+inline constexpr kal_uintptr KAL_PROCESS_PROP_FOREGROUND_M      = (kal_uintptr)(KAL_PROCESS_PROP_FOREGROUND);
 inline constexpr kal_uintptr KAL_PROCESS_PROP_GRANT_DIR_M       = (kal_uintptr)(KAL_PROCESS_PROP_GRANT_DIR);
 inline constexpr kal_uintptr KAL_PROCESS_PROP_JOB_M             = (kal_uintptr)(KAL_PROCESS_PROP_JOB);
 inline constexpr kal_uintptr KAL_PROCESS_PROP_JOB_LIMIT_HARD_M  = (kal_uintptr)(KAL_PROCESS_PROP_JOB_LIMIT_HARD);
 inline constexpr kal_uintptr KAL_PROCESS_PROP_JOB_LIMIT_SUPERVISED_M = (kal_uintptr)(KAL_PROCESS_PROP_JOB_LIMIT_SUPERVISED);
 inline constexpr kal_uintptr KAL_PROCESS_PROP_JOB_OBSERVE_M     = (kal_uintptr)(KAL_PROCESS_PROP_JOB_OBSERVE);
 inline constexpr kal_uintptr KAL_PROCESS_PROP_JOB_USAGE_M       = (kal_uintptr)(KAL_PROCESS_PROP_JOB_USAGE);
+inline constexpr kal_uintptr KAL_PROCESS_PROP_NO_TERMINAL_M     = (kal_uintptr)(KAL_PROCESS_PROP_NO_TERMINAL);
 inline constexpr kal_uintptr KAL_PROCESS_PROP_NULL_STREAMS_M    = (kal_uintptr)(KAL_PROCESS_PROP_NULL_STREAMS);
 inline constexpr kal_uintptr KAL_PROCESS_PROP_ONE_STRING_M      = (kal_uintptr)(KAL_PROCESS_PROP_ONE_STRING);
 inline constexpr kal_uintptr KAL_PROCESS_PROP_OPEN_ID_M         = (kal_uintptr)(KAL_PROCESS_PROP_OPEN_ID);
@@ -144,6 +152,7 @@ inline constexpr kal_uintptr KAL_PROCESS_PROP_RUNS_TO_END_M     = (kal_uintptr)(
 inline constexpr kal_uintptr KAL_PROCESS_PROP_STOP_REQUESTED_M  = (kal_uintptr)(KAL_PROCESS_PROP_STOP_REQUESTED);
 inline constexpr kal_uintptr KAL_PROCESS_PROP_STREAM_PASSING_M  = (kal_uintptr)(KAL_PROCESS_PROP_STREAM_PASSING);
 inline constexpr kal_uintptr KAL_PROCESS_PROP_TERMINATE_M       = (kal_uintptr)(KAL_PROCESS_PROP_TERMINATE);
+inline constexpr kal_uintptr KAL_PROCESS_PROP_UNIT_HELD_M       = (kal_uintptr)(KAL_PROCESS_PROP_UNIT_HELD);
 inline constexpr kal_uintptr KAL_PROF_PROP_SAMPLES_M            = (kal_uintptr)(KAL_PROF_PROP_SAMPLES);
 inline constexpr kal_uintptr KAL_PROF_PROP_TOUCHES_M            = (kal_uintptr)(KAL_PROF_PROP_TOUCHES);
 inline constexpr kal_uintptr KAL_PROF_SAMPLE_DEPTH_M            = (kal_uintptr)(KAL_PROF_SAMPLE_DEPTH);
@@ -167,6 +176,8 @@ inline constexpr kal_uintptr KAL_SPACE_PROP_CLONE_HANDLES_M     = (kal_uintptr)(
 inline constexpr kal_uintptr KAL_SPACE_PROP_DEFERRED_COPY_M     = (kal_uintptr)(KAL_SPACE_PROP_DEFERRED_COPY);
 inline constexpr kal_uintptr KAL_SPAWN_BOUND_LIFETIME_M         = (kal_uintptr)(KAL_SPAWN_BOUND_LIFETIME);
 inline constexpr kal_uintptr KAL_SPAWN_CONFINE_M                = (kal_uintptr)(KAL_SPAWN_CONFINE);
+inline constexpr kal_uintptr KAL_SPAWN_FOREGROUND_M             = (kal_uintptr)(KAL_SPAWN_FOREGROUND);
+inline constexpr kal_uintptr KAL_SPAWN_NO_TERMINAL_M            = (kal_uintptr)(KAL_SPAWN_NO_TERMINAL);
 inline constexpr kal_uintptr KAL_SPAWN_NULL_ERR_M               = (kal_uintptr)(KAL_SPAWN_NULL_ERR);
 inline constexpr kal_uintptr KAL_SPAWN_NULL_IN_M                = (kal_uintptr)(KAL_SPAWN_NULL_IN);
 inline constexpr kal_uintptr KAL_SPAWN_NULL_OUT_M               = (kal_uintptr)(KAL_SPAWN_NULL_OUT);

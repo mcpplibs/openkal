@@ -43,7 +43,7 @@
  * consumer actually asks for was checked by nobody. */
 #define KAL_VERSION_MAJOR 0u
 #define KAL_VERSION_MINOR 26u
-#define KAL_VERSION_PATCH 2u
+#define KAL_VERSION_PATCH 3u
 
 #define KAL_VERSION_MAKE(major, minor, patch)             \
     (((kal_u64)(major) << 32) | ((kal_u64)(minor) << 16) | \
@@ -83,6 +83,7 @@
 #define KAL_IFACE_PROF     ((kal_u64)1u << 17)   /* version 0.20 */
 #define KAL_IFACE_DEBUG    ((kal_u64)1u << 18)   /* version 0.20 */
 #define KAL_IFACE_SECRET   ((kal_u64)1u << 19)   /* version 0.26.2 */
+#define KAL_IFACE_CHANNEL  ((kal_u64)1u << 20)   /* version 0.26.3 */
 
 #ifdef __cplusplus
 extern "C" {

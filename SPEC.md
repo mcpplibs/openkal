@@ -1,4 +1,4 @@
-# openkal Specification, version 0.26.2
+# openkal Specification, version 0.26.3
 
 ## 1. Scope
 
@@ -89,12 +89,13 @@ provides an interface in whole or not at all.
 | `openkal.prof` | what a program states about its own work to a measurement | optional | ✓ | ✓ | ✓ |
 | `openkal.debug` | the name of an address in a program's own code | optional | ✓ | ✓ | ✓ |
 | `openkal.secret` | a secret the environment keeps for the user the program runs as | optional | ✓ | ✓ | ✓ |
+| `openkal.channel` | a pair of endpoints that carries messages of bytes and handles | optional | ✓ | ✓ | ✓ |
 | `openkal.event` | readiness of a set of resources | reserved | | | |
 
 Version 0.15 specifies the core and optional interfaces, version 0.18 adds
 `openkal.map` (clause 11, entry 40), and version 0.20 adds `openkal.region`,
 `openkal.prof` and `openkal.debug` (entries 44 and 45); versions 0.21 to 0.23 add no interface, and version 0.26.2 adds
-`openkal.secret` (entry 67). The reserved row is not specified, and its
+`openkal.secret` (entry 67), and version 0.26.3 adds `openkal.channel` (entry 70). The reserved row is not specified, and its
 name shall not be used for other purposes.
 
 The S, L and X columns state which boundaries an interface's declarations can
@@ -1218,6 +1219,121 @@ mean the same under the property as without it. An implementation that does not
 claim the property starts a program that runs alongside its starter, as before.
 Clause 11, entry 61.
 
+### 7.20 A unit in the terminal's foreground
+
+An implementation claiming `KAL_PROCESS_PROP_FOREGROUND` shall honour
+`KAL_SPAWN_FOREGROUND` and answer `kal_process_job_foreground`.
+
+Where a unit is a process group, entering one leaves the terminal's foreground
+group (the comment of `kal_spawn.job`), and a member that then reads the
+terminal or changes its mode is stopped by the environment. A caller that starts
+an interactive program in a unit of its own --- a runner with a deadline, which
+needs the unit to end the program and everything it started --- must therefore
+give the unit the foreground, and must give it before the program runs: a
+program that touched the terminal first is already stopped, and giving the
+foreground afterwards does not resume it. `KAL_SPAWN_FOREGROUND` asks the
+implementation to give it at the start, where the started side is the
+implementation's; the caller takes it back with `kal_process_job_foreground`
+once the program has ended.
+
+Neither ever takes the foreground from a program that is running. The flag and
+the operation pass it on to a unit only where the caller's unit holds it; the
+operation takes it back only where the unit that holds it has no member left,
+that is, where the program it was given to has ended and the caller has released it
+(`kal_process_close`): an environment that keeps an ended program until it is
+collected counts it among its unit's members until then, and a caller that takes the
+foreground back while it holds the handle is refused on such an environment only. A
+program in the background
+of a terminal that took its foreground would take it from the program the person
+is using; the flag then changes nothing, and the operation reports
+`kal_err_permission`. Both conditions are read from the terminal and the units as
+they are, so nothing is kept between the start and the call, and a caller that
+does not take the foreground back leaves the terminal as a shell that did not
+would.
+
+An environment whose terminal has no foreground --- every program attached to it
+reads and writes it alike --- claims the property and performs both as nothing:
+what they promise, that the unit may use the terminal, holds there without an
+act. Clause 11, entry 68.
+
+### 7.21 A started program without a controlling terminal
+
+An implementation claiming `KAL_PROCESS_PROP_NO_TERMINAL` shall honour
+`KAL_SPAWN_NO_TERMINAL`: the started program has no controlling terminal, and a
+terminal it was not given as one of its three streams cannot be reached by it,
+by name or otherwise. A question it would ask of a person --- a password read
+from the terminal rather than from its input --- fails at once instead of
+waiting where nobody answers.
+
+This is clause 7.13 applied to the one handle an environment lets a program reach
+by a name instead of receiving it: a program started for nobody, with the null
+device as its input, still reached its caller's terminal that way and waited on
+it.
+
+The flag is refused, `kal_err_invalid`, in three cases, on every implementation:
+where one of the three streams the program receives is a terminal, since it would
+then be given one; with `KAL_SPAWN_FOREGROUND`, since it would hold one; and with
+a `job` that names an existing unit. The last is needed where a unit is a process
+group --- a program without a controlling terminal leads a session of its own,
+and a session cannot hold another session's group --- and is stated for every
+implementation so that a combination is not accepted on one system and refused on
+another (clause 6.4). Forming a new unit is allowed: the started program is its
+first member. Clause 11, entry 69.
+
+### 7.22 A channel that carries handles, and a unit that holds its members
+
+An implementation providing `openkal.channel` conveys messages between the two
+endpoints of a pair. A message is its bytes and the handles sent with it, and it
+is received whole or not at all: where the receiver's room is too small for its
+bytes or its handles, the receive reports `kal_err_no_space` together with what
+the message needs, and the message stays in the channel. Messages are received
+in the order sent. A handle sent remains the sender's; the receiver obtains a
+handle of its own to the same resource. A stream, a directory, a file and a
+channel may be carried --- each a thing clause 7.13 lets a program be granted;
+a program and a unit may not, because conveying either would convey the right to
+end a program the receiver did not start (`kal_process_open_id`).
+
+A channel reaches a started program without a new form of start, which clause
+11 entry 14 leaves no room for: one endpoint is placed where a stream goes
+(`kal_channel_stream` in a `kal_spawn_streams`), and the started program takes
+that stream as the channel it is (`kal_channel_adopt`). Every further grant to a
+running program --- the named grant clause 11 entry 18 describes --- is a
+message on such a channel, so the start itself does not grow.
+
+A channel also reaches a program that neither started the other nor was given an
+end by it: at a name in a directory (`kal_channel_listen_at`,
+`kal_channel_connect_at`), with the rules of clause 11 entry 27 for the name ---
+one component, created by the listener and refused with `kal_err_exists` where
+it is, left behind when the listener closes, `kal_err_not_found` where nothing
+listens, `KAL_FS_PROP_LOCAL_ENDPOINT` on the directory. A connector may send
+before it is accepted; what it sent is received once `kal_channel_accept` gives
+the other end. Reaching the name is the right to connect, so the directory is
+what is granted. Its shape follows the pair's (below): a listening local socket
+of the same kind where sockets carry descriptors; where messages travel on pipes,
+a pipe of the listener's own whose name it writes into a file at the name, so
+that reaching the directory is what lets a program open the pipe. Either way no
+handle crosses at the rendezvous, and a connection the listener never accepted
+ends when the listener closes or its program ends: the connector's end then
+reports `kal_err_closed`.
+
+The natural shapes (clause 7.1): where local sockets carry descriptors, a pair of
+them that keeps message boundaries and the environment's own transfer of
+descriptors; where pipes carry messages and a handle is duplicated between
+processes, a message-mode pipe pair, the sender keeping a copy of each handle and
+naming itself, and the receiver duplicating the copies out of the sender --- not
+into the process the pipe reports at its other end, which is whoever opened that
+end, still after the end was handed to a started program. Neither keeps a table of
+its own.
+
+An implementation claiming `KAL_PROCESS_PROP_UNIT_HELD` guarantees that a
+program in a unit, and every program it starts, cannot leave the unit by an
+operation of its own. A consumer that attributes a program to whoever its unit
+was formed for --- an environment that runs programs on behalf of an agent, under
+the reference of a declared unit --- relies on the attribution only where this is
+claimed, and otherwise obtains the guarantee from an environment that gives it.
+Where a unit is a process group that a member may leave, the property is not
+claimed. Clause 11, entry 70.
+
 ## 8. Evolution
 
 Each interface is versioned independently. A revision may add declarations and
@@ -1420,7 +1536,9 @@ The following are recorded so that they are not mistaken for oversights.
    interface performs with the compiler's own facilities. A sentence reading
    "openkal will not have fork" would have buried that distinction, and this
    entry exists so that it is not written.
-9. **Transfer of a handle between address spaces.** `kal_space_start` conveys no
+9. **Transfer of a handle between address spaces.** **Settled in 0.26.3** for
+   programs by `openkal.channel` (clause 7.22, entry 70); what follows is the
+   question as it stood. `kal_space_start` conveys no
    handle, and `kal_process_channel` conveys a stream only across a spawn. A
    general mechanism for passing a handle to a context in another space is not
    defined by this version. It is the question `openkal.space` reaches first and
@@ -1617,7 +1735,9 @@ The following are recorded so that they are not mistaken for oversights.
     measured, the shape consistent with this specification is the one
     `kal_preopen` has, a named grant rather than a numbered position. No
     consumer is silently wrong today: openkal-musl refuses the placement it
-    cannot express.
+    cannot express. **0.26.3** meets the need by composition rather
+    than in the start: a channel placed at a standard stream carries every
+    further grant as a named message (clause 7.22).
 19. **A stream handle of zero.** Recorded at `kal_spawn_streams` in 0.12 and not
     changed in 0.13. Zero denotes inheritance there and is a valid stream on an
     implementation whose streams are descriptors. The specification permits an
@@ -2391,6 +2511,57 @@ The following are recorded so that they are not mistaken for oversights.
     `kal_interfaces`. The suite's section is the feature `secret`, outside
     `optional`, and writes into a store only when `OPENKAL_CONFORMANCE_SECRET`
     is `1`: the store is the user's own.
+
+68. **A unit in the terminal's foreground.** **Specified in 0.26.3**, clause 7.20,
+    as `KAL_SPAWN_FOREGROUND` and `kal_process_job_foreground`. The comment of
+    `kal_spawn.job` recorded the cost since 0.11 --- an interactive caller must
+    never be given a unit silently --- and left the caller no way to pay it: a
+    runner that ends a program and what it started after a deadline needs the
+    unit, and the program it runs may be an editor or an installer drawing
+    progress, which the environment stops the first time it touches the
+    terminal. Three ordinary programs cannot be written above the interface
+    without it (the test of clause 7.11): a shell, a runner with a deadline, and
+    a supervisor that runs a person's command and ends it whole. The natural
+    shapes: where the unit is a process group, the started side sets the
+    terminal's foreground group before it replaces itself and the caller sets it
+    back after the wait, as a shell does on both sides; where the environment's
+    terminal has no foreground, nothing is done and the promise holds. A flag
+    and a stateless operation rather than an operation alone, because the
+    started side is the implementation's (the race recorded at clause 7.20);
+    rather than a flag alone, because giving the foreground back needs nothing
+    to have been kept.
+
+69. **A started program without a controlling terminal.** **Specified in
+    0.26.3**, clause 7.21, as `KAL_SPAWN_NO_TERMINAL`. A program started for
+    nobody --- a repair, a step run from a service, an agent's command --- was
+    given the null device as its input and still reached its caller's terminal
+    by name, and a password prompt in it waited where nobody answered. The
+    natural shapes: a new session where the environment has sessions; a start
+    without a console where the environment attaches programs to one. The
+    refusals of clause 7.21 make the observable outcome the same on both: on the
+    second kind, a program without a console cannot use a console handle it is
+    given, so a terminal among its streams would work on one system and fail on
+    the other.
+70. **A channel that carries handles, and a unit that holds its members.**
+    **Specified in 0.26.3**, clause 7.22, as the optional interface
+    `openkal.channel` and `KAL_PROCESS_PROP_UNIT_HELD`; it settles entry 9.
+    Three programs could not be written above the interface without the
+    channel: a session that hands the terminal it made to a program that joins
+    it, a machine that hands the buffer of its display to the window that shows
+    it, and an image that draws through a renderer on its host, which must pass
+    the buffers and fences of its drawing. Each is a protocol defined above this
+    specification; each needed a handle to cross between programs already
+    running. The property is a fact rather than an operation: it says whether a
+    unit's reference may be relied upon to say whom a program runs for, which an
+    environment that runs programs for agents needs before it chooses how to
+    isolate them, and which one kind of environment gives and the other cannot.
+    The channel is also reached by a name (`kal_channel_listen_at`,
+    `kal_channel_accept`, `kal_channel_connect_at`): two of the three programs
+    meet a party they did not start --- a program that joins a session already
+    running, an image that asks the program it was started beside --- and a pair
+    reaches only a program its maker starts. The rendezvous is entry 27's, for a
+    channel, so reaching a service is decided by who holds the directory, as
+    every grant is.
 
 ## 12. Images
 

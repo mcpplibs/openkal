@@ -36,6 +36,7 @@ export using ::kal_process_close;
 export using ::kal_process_job_enter;
 export using ::kal_process_job_terminate;
 export using ::kal_process_job_close;
+export using ::kal_process_job_foreground;   // 0.26.3
 export using ::kal_process_job_usage;
 export using ::kal_process_job_create;
 export using ::kal_process_job_open;
@@ -95,6 +96,9 @@ inline constexpr props null_streams  {KAL_PROCESS_PROP_NULL_STREAMS};  // 0.22
 inline constexpr props confine       {KAL_PROCESS_PROP_CONFINE};       // 0.23
 inline constexpr props job_observe   {KAL_PROCESS_PROP_JOB_OBSERVE};   // 0.24
 inline constexpr props runs_to_end   {KAL_PROCESS_PROP_RUNS_TO_END};   // 0.25.1
+inline constexpr props foreground    {KAL_PROCESS_PROP_FOREGROUND};    // 0.26.3
+inline constexpr props no_terminal   {KAL_PROCESS_PROP_NO_TERMINAL};   // 0.26.3
+inline constexpr props unit_held     {KAL_PROCESS_PROP_UNIT_HELD};     // 0.26.3
 namespace job_state {
 inline constexpr kal_u32 unknown = KAL_JOB_UNKNOWN;
 inline constexpr kal_u32 occupied = KAL_JOB_OCCUPIED;
@@ -129,6 +133,8 @@ inline constexpr spawn_flags confine_flag {KAL_SPAWN_CONFINE};    // 0.23
 inline constexpr spawn_flags balanced_flag   {KAL_SPAWN_RESOURCES_BALANCED};     // 0.23
 inline constexpr spawn_flags performance_flag{KAL_SPAWN_RESOURCES_PERFORMANCE};  // 0.23
 inline constexpr spawn_flags economy_flag    {KAL_SPAWN_RESOURCES_ECONOMY};      // 0.23
+inline constexpr spawn_flags foreground_flag {KAL_SPAWN_FOREGROUND};             // 0.26.3
+inline constexpr spawn_flags no_terminal_flag{KAL_SPAWN_NO_TERMINAL};            // 0.26.3
 
 using how = kal_spawn;
 using job_handle = kal_job;

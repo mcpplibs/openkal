@@ -1,4 +1,4 @@
-# The C surface of openkal 0.26.2, one name per line.
+# The C surface of openkal 0.26.3, one name per line.
 #
 # This file is normative and is the single source consulted by clause 9. A
 # conforming implementation exports the names of the interfaces it provides
@@ -97,6 +97,7 @@ kal_process_info
 kal_process_job_close
 kal_process_job_create
 kal_process_job_enter
+kal_process_job_foreground
 kal_process_job_limit
 kal_process_job_observe
 kal_process_job_open
@@ -200,3 +201,15 @@ kal_secret_get
 kal_secret_open
 kal_secret_put
 kal_secret_remove
+# openkal.channel
+kal_channel_accept
+kal_channel_adopt
+kal_channel_close
+kal_channel_connect_at
+kal_channel_limits
+kal_channel_listen_at
+kal_channel_listener_close
+kal_channel_pair
+kal_channel_receive
+kal_channel_send
+kal_channel_stream

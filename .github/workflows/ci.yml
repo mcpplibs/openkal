@@ -366,11 +366,11 @@ jobs:
           # deviation: a set that demanded every one of them from every
           # implementation would report a link failure where the specification
           # says there is nothing to report.
-          - { os: ubuntu-24.04, toolchain: 'gcc@16.1.0',  implementation: openkal-linux,   features: 'full,optional,secret' }
-          - { os: ubuntu-24.04, toolchain: 'llvm@22.1.8', implementation: openkal-linux,   features: 'full,optional,secret' }
-          - { os: macos-15,     toolchain: 'llvm@20.1.7', implementation: openkal-macos,   features: 'full,optional,secret' }
-          - { os: windows-2022, toolchain: 'llvm@20.1.7', implementation: openkal-windows, features: 'full,region,exec,map,secret' }
-          - { os: windows-2022, toolchain: 'msvc@system', implementation: openkal-windows, features: 'full,region,exec,map,secret' }
+          - { os: ubuntu-24.04, toolchain: 'gcc@16.1.0',  implementation: openkal-linux,   features: 'full,optional,secret,foreground,channel' }
+          - { os: ubuntu-24.04, toolchain: 'llvm@22.1.8', implementation: openkal-linux,   features: 'full,optional,secret,foreground,channel' }
+          - { os: macos-15,     toolchain: 'llvm@20.1.7', implementation: openkal-macos,   features: 'full,optional,secret,foreground,channel' }
+          - { os: windows-2022, toolchain: 'llvm@20.1.7', implementation: openkal-windows, features: 'full,region,exec,map,secret,foreground,channel' }
+          - { os: windows-2022, toolchain: 'msvc@system', implementation: openkal-windows, features: 'full,region,exec,map,secret,foreground,channel' }
     defaults:
       run:
         shell: bash
@@ -586,6 +586,8 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$RUNNER_OS" = Linux ]; then
+            # The runner image's lists age: an install from them alone meets 404s.
+            sudo apt-get update -qq > /dev/null
             sudo apt-get install -y -qq dbus-daemon gnome-keyring > /dev/null
             bash .impl/tools/scratch-secret-service.sh start "$RUNNER_TEMP/secret-service" \
               | sed -E "s/^export ([A-Z_]+)='?([^']*)'?$/\1=\2/" >> "$GITHUB_ENV"

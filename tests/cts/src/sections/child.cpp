@@ -632,8 +632,28 @@ bool start_copy_with(const char* errand_argument, kal_uintptr flags,
     return e == kal_ok;
 }
 
+bool start_copy_in_unit_with(const char* errand_argument, kal_job& unit, kal_uintptr flags,
+                             const kal_spawn_streams& streams, int& spawned,
+                             int& status, int& terminated) {
+    kal_dir base{}; const char* rel = nullptr; kal_uintptr rel_len = 0;
+    if (!locate_self(base, rel, rel_len)) return false;
+    const char* argv[2] = { "openkal-conformance-child", errand_argument };
+    kal_uintptr lens[2];
+    for (int i = 0; i < 2; ++i) { kal_uintptr n = 0; while (argv[i][n]) ++n; lens[i] = n; }
+    const kal_spawn how{ base, kal::fs::working(), &unit, nullptr, 0, flags };
+    kal_process child{};
+    spawned = kal_process_spawn(&how, rel, rel_len, argv, lens, 2, nullptr, nullptr, 0,
+                                &streams, &child);
+    if (spawned != kal_ok) return true;
+    const int e = kal_process_wait(child, &status, &terminated);
+    kal_process_close(child);
+    return e == kal_ok;
+}
+
 #else
 
+bool start_copy_in_unit_with(const char*, kal_job&, kal_uintptr, const kal_spawn_streams&,
+                             int&, int&, int&) { return false; }
 bool start_copy(const char*, const char*, int&, int&) { return false; }
 bool start_copy_running(const char*, const char*, kal_process&) { return false; }
 bool start_copy_in_unit(const char*, kal_job&, kal_process&) { return false; }
