@@ -1238,7 +1238,11 @@ once the program has ended.
 Neither ever takes the foreground from a program that is running. The flag and
 the operation pass it on to a unit only where the caller's unit holds it; the
 operation takes it back only where the unit that holds it has no member left,
-that is, where the program it was given to has ended. A program in the background
+that is, where the program it was given to has ended and the caller has released it
+(`kal_process_close`): an environment that keeps an ended program until it is
+collected counts it among its unit's members until then, and a caller that takes the
+foreground back while it holds the handle is refused on such an environment only. A
+program in the background
 of a terminal that took its foreground would take it from the program the person
 is using; the flag then changes nothing, and the operation reports
 `kal_err_permission`. Both conditions are read from the terminal and the units as

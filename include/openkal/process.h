@@ -695,7 +695,9 @@ void kal_process_job_close(struct kal_job);
  * Otherwise this is kal_err_permission and nothing changes: a program in the
  * background of a terminal that took its foreground would take it from the
  * program the person is using. A caller whose unit still has members it wants
- * the foreground back from ends the unit first. Both conditions are read from
+ * the foreground back from ends the unit first. A program that has ended counts
+ * until the caller has released it (kal_process_close), where the environment
+ * keeps an ended program until it is collected. Both conditions are read from
  * the terminal and the units as they are, so nothing is kept between a start and
  * this call.
  *
