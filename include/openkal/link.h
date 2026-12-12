@@ -120,8 +120,11 @@ int kal_link_adopt(struct kal_stream s, kal_uintptr shape, struct kal_link* out)
  * A stream shape writes as kal_stream_write does and reports in `*sent' how many bytes it wrote, which
  * may be fewer than given. Handles (KAL_LINK_HANDLES) travel with the first byte written, all of them
  * or none: a send that wrote nothing conveyed nothing. So `len' is at least one when `count' is not
- * zero. A stream, a directory, a file or a pipe may be conveyed this way; a link is openkal's own and
- * is carried only by a message shape.
+ * zero. A stream, a directory and a file may be conveyed this way.
+ *
+ * WHAT A MESSAGE CARRIES: streams, directories, files, and message-shaped links. A link is openkal's
+ * own and travels only in a message; a stream-shaped link travels as its stream (kal_stream_of) and is
+ * taken back with kal_link_adopt. A handle of another kind is kal_err_invalid.
  *
  * A handle sent remains the sender's. The peer gone is kal_err_closed. */
 int kal_link_send(struct kal_link l, const struct kal_message* m, kal_uintptr* sent);

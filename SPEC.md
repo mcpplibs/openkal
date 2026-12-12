@@ -1353,10 +1353,14 @@ and the connector's end then reports `kal_err_closed`.
 **A handle carried** remains the sender's; the receiver obtains a handle of its
 own to the same resource, of the kind it was sent as --- except a stream, which
 the receiver owns and so receives as `KAL_KIND_STREAM_OWNED` (clause 6.7). A
-stream, a directory, a file and a link may be carried, each a thing clause 7.13
-lets a program be granted; a program and a unit may not, because conveying
-either would convey the right to end a program the receiver did not start
-(`kal_process_open_id`). A link is openkal's own and travels only in a message.
+stream, a directory, a file and a message-shaped link may be carried, each a
+thing clause 7.13 lets a program be granted; a program and a unit may not,
+because conveying either would convey the right to end a program the receiver
+did not start (`kal_process_open_id`). A link is openkal's own and travels only
+in a message; a stream-shaped link travels as its stream (`kal_stream_of`) and
+is taken back with `kal_link_adopt`, because a link's shape is the transport's
+own and an environment need not be able to tell a stream from a message by the
+transport alone.
 
 On a stream with handles, the handles of one send travel with its first byte,
 all of them or none: a send that wrote nothing conveyed nothing, so a send with
@@ -1427,10 +1431,10 @@ gives it its length, and `kal_map_file` maps it shared, in every program that
 holds it, as one memory, which reads zero where nothing was written.
 
 Where the environment's object for such memory is reached by mapping only, a
-read and a write of the file and of its stream are `kal_err_not_supported`; where
-it fixes the memory's length once, a second `kal_fs_truncate` is
-`kal_err_not_supported`. A program that hands memory to another therefore gives
-it its length once and maps it; that is the use every environment serves. The
+read and a write of the file and of its stream fail; where it fixes the
+memory's length once, a second `kal_fs_truncate` fails. A program that hands
+memory to another therefore gives it its length once and maps it; that is the
+use every environment serves. The
 natural shapes: a memory file (Linux); a shared memory object whose name is
 removed as soon as it is made (macOS); a section the paging file backs, made
 when its length is given (Windows). Clause 11, entry 72.

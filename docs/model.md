@@ -75,8 +75,9 @@ end in `kal_spawn_streams`; the started program calls `kal_link_adopt`).
 | bound a wait | `openkal.timeout` on the stream, `kal_timeout_accept` on a listener |
 | end one direction | `kal_link_shutdown` (where `KAL_LINK_PROP_HALFCLOSE`) |
 
-A handle carried keeps its kind on a message link, except a stream, which arrives as
-`KAL_KIND_STREAM_OWNED` (the receiver owns it). On a stream with handles the environment conveys no kind,
+A message carries streams, directories, files and message-shaped links (a stream-shaped link travels as
+its stream, taken back with `kal_link_adopt`). A handle carried keeps its kind on a message link, except a
+stream, which arrives as `KAL_KIND_STREAM_OWNED` (the receiver owns it). On a stream with handles the environment conveys no kind,
 so a handle arrives as `KAL_KIND_FILE`. Every handle received is the receiver's to release.
 
 ## Memory one program hands another
@@ -84,7 +85,7 @@ so a handle arrives as `KAL_KIND_FILE`. Every handle received is the receiver's 
 A **file with no name**: `kal_fs_open(base, NULL, 0, KAL_OPEN_ANONYMOUS | KAL_OPEN_READ | KAL_OPEN_WRITE, &f)`,
 `kal_fs_truncate(f, size)` once, `kal_map_file(f, 0, size, KAL_MAP_SHARED | KAL_MAP_WRITE, &p)`, and carry
 `f` on a link with handles. Its use is mapping; where the environment's object is reached by mapping only,
-reading and writing it are `kal_err_not_supported` (clause 7.23).
+reading and writing it fail, and its length is given once (clause 7.23).
 
 ## What varies
 

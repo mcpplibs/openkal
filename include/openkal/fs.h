@@ -203,8 +203,8 @@ struct kal_node_info {
 /* A file with no name (version 0.27, clause 7.23): `base' and `name' are not consulted and `len' is
  * zero; the file is created empty, no other program reaches it until a handle to it is carried, and it
  * ends with its last handle and its last region. Memory one program hands another: kal_fs_truncate
- * gives it a length, kal_map_file maps it shared. Where the environment's object for such memory is
- * reached by mapping only, kal_fs_read_at and kal_fs_write_at on it are kal_err_not_supported. */
+ * gives it a length, once, and kal_map_file maps it shared. Where the environment's object for such
+ * memory is reached by mapping only, reading and writing it fail, and a second length may fail. */
 #define KAL_OPEN_ANONYMOUS ((kal_uintptr)1u << 6)
 
 /* Positions in the whence argument of kal_fs_seek. */
