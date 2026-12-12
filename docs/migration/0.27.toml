@@ -22,7 +22,7 @@ old = ["kal_random_props", "kal_time_props", "kal_process_props", "kal_task_prop
        "kal_net_props", "kal_datagram_props", "kal_space_props", "kal_region_props", "kal_prof_props",
        "kal_debug_props"]
 new = "kal_props"
-how = "kal_props(KAL_IFACE_<interface>); net and datagram properties are KAL_IFACE_LINK's"
+how = "kal_props(KAL_IFACE_<interface>); a net property is KAL_IFACE_LINK's, a datagram one KAL_IFACE_DATAGRAM's"
 
 [[replaced]]
 old = ["kal_fs_stream", "kal_net_stream", "kal_channel_stream"]
@@ -49,12 +49,12 @@ new = "kal_link_pair"
 how = "kal_link_pair(KAL_LINK_MESSAGE | KAL_LINK_HANDLES, &a, &b)"
 
 [[replaced]]
-old = ["kal_channel_send", "kal_datagram_send_to"]
+old = ["kal_channel_send"]
 new = "kal_link_send"
-how = "a struct kal_message; a datagram's peer in its `peer'"
+how = "a struct kal_message"
 
 [[replaced]]
-old = ["kal_channel_receive", "kal_datagram_recv_from"]
+old = ["kal_channel_receive"]
 new = "kal_link_receive"
 
 [[replaced]]
@@ -72,26 +72,16 @@ old = ["kal_net_shutdown"]
 new = "kal_link_shutdown"
 
 [[replaced]]
-old = ["kal_net_peer", "kal_net_local", "kal_net_listener_local", "kal_datagram_local"]
+old = ["kal_net_peer", "kal_net_local", "kal_net_listener_local"]
 new = "kal_link_endpoint"
 how = "kal_link_endpoint(handle, KAL_LINK_PEER or KAL_LINK_LOCAL, &endpoint)"
-
-[[replaced]]
-old = ["kal_datagram_open"]
-new = "kal_link_bind"
-how = "kal_link_bind(KAL_LINK_DATAGRAM, &place, &link)"
-
-[[replaced]]
-old = ["kal_timeout_recv_from"]
-new = "kal_timeout_receive"
-how = "kal_timeout_receive(link, &message, timeout_ns)"
 
 [[retyped]]
 name = "kal_timeout_accept"
 how  = "takes struct kal_listener"
 
 [[types]]
-old = ["struct kal_net_conn", "struct kal_channel", "struct kal_datagram"]
+old = ["struct kal_net_conn", "struct kal_channel"]
 new = "struct kal_link"
 
 [[types]]
@@ -107,7 +97,7 @@ old = ["KAL_CARRY_STREAM", "KAL_CARRY_DIR", "KAL_CARRY_FILE", "KAL_CARRY_CHANNEL
 new = ["KAL_KIND_STREAM", "KAL_KIND_DIR", "KAL_KIND_FILE", "KAL_KIND_LINK"]
 
 [[constants]]
-old = ["KAL_IFACE_NET", "KAL_IFACE_DATAGRAM", "KAL_IFACE_CHANNEL"]
+old = ["KAL_IFACE_NET", "KAL_IFACE_CHANNEL"]
 new = ["KAL_IFACE_LINK"]
 
 [[constants]]
@@ -115,13 +105,13 @@ old = ["KAL_NET_PROP_IPV6", "KAL_NET_PROP_HALFCLOSE"]
 new = ["KAL_LINK_PROP_IPV6", "KAL_LINK_PROP_HALFCLOSE"]
 
 [[modules]]
-old = ["openkal.net", "openkal.datagram", "openkal.channel"]
+old = ["openkal.net", "openkal.channel"]
 new = "openkal.link"
 
 [[added]]
 names = ["kal_close", "kal_props", "kal_stream_of", "kal_link_pair", "kal_link_listen", "kal_link_connect",
-         "kal_link_accept", "kal_link_bind", "kal_link_adopt", "kal_link_send", "kal_link_receive",
-         "kal_link_shutdown", "kal_link_endpoint", "kal_link_limits", "kal_timeout_receive"]
-constants = ["KAL_OPEN_ANONYMOUS", "KAL_LINK_MESSAGE", "KAL_LINK_HANDLES", "KAL_LINK_DATAGRAM",
-             "KAL_LINK_PROP_STREAM_HANDLES", "KAL_LINK_PROP_DATAGRAM", "KAL_LINK_PEER", "KAL_LINK_LOCAL",
-             "KAL_KIND_LISTENER", "KAL_KIND_PROCESS", "KAL_KIND_JOB", "KAL_KIND_SECRET"]
+         "kal_link_accept", "kal_link_adopt", "kal_link_send", "kal_link_receive", "kal_link_shutdown",
+         "kal_link_endpoint", "kal_link_limits"]
+constants = ["KAL_OPEN_ANONYMOUS", "KAL_LINK_MESSAGE", "KAL_LINK_HANDLES", "KAL_LINK_PROP_STREAM_HANDLES",
+             "KAL_LINK_PROP_ADDRESS", "KAL_LINK_PEER", "KAL_LINK_LOCAL", "KAL_KIND_LISTENER", "KAL_KIND_PROCESS",
+             "KAL_KIND_JOB", "KAL_KIND_SECRET", "KAL_KIND_DATAGRAM"]

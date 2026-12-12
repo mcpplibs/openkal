@@ -32,7 +32,8 @@ Declarations, and no definitions: every function is supplied by an implementatio
 | `openkal.random` | unpredictable bytes | optional |
 | `openkal.exec` | memory a program may execute | optional |
 | `openkal.terminal` | an interactive stream's treatment of what is typed | optional |
-| `openkal.link` | bytes, messages and handles to another program: a pair, a name in a directory, an address | optional |
+| `openkal.link` | a connection to another program -- bytes, messages, handles -- as a pair, at a name in a directory, at an address | optional |
+| `openkal.datagram` | a message with a boundary, sent without a connection | optional |
 | `openkal.space` | an address space, and a context executing in one | optional |
 | `openkal.timeout` | a bound upon operations that would otherwise wait | optional |
 | `openkal.map` | a part of a file in the address space | optional |
@@ -53,13 +54,14 @@ The verbs are general and a resource's kind is a value, not another set of funct
   `kal_close` releases any owned handle. Each interface keeps its own handle type in its signatures.
 - **One transport.** A link's shape is chosen when it is opened -- a stream (bytes as written, any
   peer), a stream with handles beside its bytes (a foreign protocol's convention), messages (openkal's
-  own, with or without handles), datagrams -- and it reaches its peer as a pair, at a name in a
+  own, with or without handles) -- and it reaches its peer as a pair, at a name in a
   directory, or at an address. Sending and receiving are the same operations for every shape.
 - **One stream view.** `kal_stream_of` gives the stream of a file or a stream-shaped link.
 - **Memory to share is a file with no name** (`KAL_OPEN_ANONYMOUS`), mapped with `openkal.map`.
 
 Only what means the same for every resource is merged (clause 3.4): a file is positioned and a
-connection is half-closed, so files and links remain two interfaces.
+connection is half-closed, a datagram has no connection, so files, links and datagrams remain three
+interfaces.
 
 ### Two forms, one statement
 
