@@ -46,6 +46,10 @@ inline constexpr mode pass_input  {KAL_TERM_PASS_INPUT};
 // Control sequences of ECMA-48 written to the stream are obeyed rather than
 // shown. A position of the stream a program writes. Version 0.17.
 inline constexpr mode sequences   {KAL_TERM_SEQUENCES};
+// What is written reaches the display as written: a line feed is not made a carriage return and a
+// line feed. A position of the stream a program writes, for a program that relays another
+// terminal. Version 0.26.4.
+inline constexpr mode pass_output {KAL_TERM_PASS_OUTPUT};
 
 struct props_tag;
 using props = kal::props<props_tag>;

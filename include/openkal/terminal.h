@@ -37,6 +37,7 @@
 #define KAL_TERM_PASS_CONTROL ((kal_uintptr)1u << 2)  /* the environment reserves no keystroke */
 #define KAL_TERM_PASS_INPUT   ((kal_uintptr)1u << 3)  /* the environment alters nothing typed  */
 #define KAL_TERM_SEQUENCES    ((kal_uintptr)1u << 4)  /* control sequences written are obeyed  */
+#define KAL_TERM_PASS_OUTPUT  ((kal_uintptr)1u << 5)  /* the environment alters nothing written */
 
 /* KAL_TERM_SEQUENCES, VERSION 0.17, IS A POSITION OF WHAT IS WRITTEN AND NOT OF
  * WHAT IS TYPED, AND IT IS READ AND ESTABLISHED ON THE STREAM A PROGRAM WRITES.
@@ -54,6 +55,26 @@
  * reports it clear and has thereby said nothing false. An environment whose
  * terminals always interpret the sequences reports the position set and ignores
  * a request to clear it, which kal_terminal_get_mode then reports. */
+
+/* KAL_TERM_PASS_OUTPUT, VERSION 0.26.4, IS THE OTHER POSITION OF WHAT IS
+ * WRITTEN, READ AND ESTABLISHED ON THE STREAM A PROGRAM WRITES. Set, the bytes
+ * written reach the display as they were written: a line feed moves down a line
+ * and nothing more, and no byte is inserted or rewritten on the way. Clear, the
+ * environment may alter what is written --- the one alteration every
+ * environment this specification has been implemented on makes is a line feed
+ * written as a carriage return and a line feed.
+ *
+ * A PROGRAM THAT RELAYS ANOTHER TERMINAL CANNOT BE WRITTEN WITHOUT IT. A
+ * session that runs a command on a terminal it made, and copies what that
+ * terminal produces to the terminal its user sits at, copies bytes that are
+ * already what a display should receive; a program that draws the whole screen
+ * writes a lone line feed to move the cursor down, and an environment that
+ * rewrites it moves the cursor to the start of the next line instead. Where a
+ * program's input and output are one terminal, as on POSIX systems, one
+ * setting is both streams'; where each stream has a mode of its own, the
+ * program establishes it on the stream it writes. Zero is the weaker claim
+ * (clause 6.2): an implementation released before this position reports it
+ * clear, and a program that asks for it reads back whether it took effect. */
 
 /* KAL_TERM_PASS_CONTROL IS A GUARANTEE IN ONE DIRECTION AND A PERMISSION IN THE
  * OTHER. Set, every keystroke reaches the program, including the ones an

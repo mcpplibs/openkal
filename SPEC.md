@@ -2562,6 +2562,21 @@ The following are recorded so that they are not mistaken for oversights.
     reaches only a program its maker starts. The rendezvous is entry 27's, for a
     channel, so reaching a service is decided by who holds the directory, as
     every grant is.
+71. **Whether what is written is altered on its way.** **Specified in
+    0.26.4**, as the mode position `KAL_TERM_PASS_OUTPUT`, of the stream a
+    program writes, in the terms of entry 23 for input and entry 31 for the
+    written stream. Set, the bytes written reach the display as written; clear,
+    the environment may alter them, and every environment this specification
+    has been implemented on writes a line feed as a carriage return and a line
+    feed. A program that relays another terminal could not be written above the
+    interface without it: a session that runs a command on a terminal it made
+    copies to its user's terminal bytes already fit for a display, and a program
+    that draws the whole screen moves the cursor down with a lone line feed,
+    which an environment that rewrites it turns into a move to the next line's
+    start. A position is what clause 8 lets a patch add: zero is the weaker
+    claim (clause 6.2), an implementation of 0.26.3 reports it clear and
+    conforms unchanged, and a program that asks for it reads back whether it
+    took effect.
 
 ## 12. Images
 

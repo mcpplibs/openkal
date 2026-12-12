@@ -199,6 +199,7 @@ inline constexpr kal_uintptr KAL_TERM_ECHO_M                    = (kal_uintptr)(
 inline constexpr kal_uintptr KAL_TERM_LINE_EDIT_M               = (kal_uintptr)(KAL_TERM_LINE_EDIT);
 inline constexpr kal_uintptr KAL_TERM_PASS_CONTROL_M            = (kal_uintptr)(KAL_TERM_PASS_CONTROL);
 inline constexpr kal_uintptr KAL_TERM_PASS_INPUT_M              = (kal_uintptr)(KAL_TERM_PASS_INPUT);
+inline constexpr kal_uintptr KAL_TERM_PASS_OUTPUT_M             = (kal_uintptr)(KAL_TERM_PASS_OUTPUT);
 inline constexpr kal_uintptr KAL_TERM_PROP_MODE_M               = (kal_uintptr)(KAL_TERM_PROP_MODE);
 inline constexpr kal_uintptr KAL_TERM_PROP_SIZE_M               = (kal_uintptr)(KAL_TERM_PROP_SIZE);
 inline constexpr kal_uintptr KAL_TERM_SEQUENCES_M               = (kal_uintptr)(KAL_TERM_SEQUENCES);

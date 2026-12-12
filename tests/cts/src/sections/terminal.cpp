@@ -141,6 +141,30 @@ void run() {
                 "the mode the section found is the mode it leaves, after the input position");
     }
 
+    // THE POSITION VERSION 0.26.4 ADDED, IN THE SAME TERMS, on the stream the
+    // section writes: asking that what is written reach the display unaltered is
+    // not an error, and what is read back is the position or zero --- zero from
+    // an implementation that predates it, or from an environment that alters
+    // what is written whatever it is asked. The terminal is put back.
+    {
+        const kal_uintptr pass = kal::terminal::pass_output.bits;
+        const int rc = kal_terminal_set_mode(out, original | pass);
+        observe(kind::behaviour, rc == kal_ok,
+                "asking that output reach the display unaltered is not an error");
+
+        kal_uintptr after = 0;
+        const int re = kal_terminal_get_mode(out, &after);
+        const kal_uintptr got = after & pass;
+        observe(kind::behaviour, re == kal_ok && (got == pass || got == 0),
+                "the unaltered-output position is either distinguished or reads as zero");
+
+        kal_terminal_set_mode(out, original);
+        kal_uintptr back = 0;
+        observe(kind::behaviour,
+                kal_terminal_get_mode(out, &back) == kal_ok && back == original,
+                "the mode the section found is the mode it leaves, after the output position");
+    }
+
     // The display size, where it is known. An environment that cannot ask
     // reports not_supported and leaves both outputs untouched, so the outputs
     // are pre-set to a value the operation would not produce.

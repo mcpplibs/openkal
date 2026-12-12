@@ -151,6 +151,18 @@ openkal-macos (the keychain, through the system's own tool) and openkal-windows
 (Credential Manager) provide it; the suite's `secret` feature examines it, and
 writes into a store only when `OPENKAL_CONFORMANCE_SECRET=1`.
 
+## Version 0.26.4
+
+A mode position of the stream a program writes, `KAL_TERM_PASS_OUTPUT`: set, what is
+written reaches the display as it was written --- a line feed is not made a carriage
+return and a line feed (entry 71). A program that relays another terminal, as a
+session relays the terminal its command runs on, cannot be written without it: a
+program drawing the whole screen moves the cursor down with a lone line feed. A
+position is what clause 8 lets a patch add: zero is the weaker claim, so an
+implementation of 0.26.3 reads it as clear and conforms unchanged. openkal-linux and
+openkal-macos answer it (output processing off); openkal-windows answers it where the
+console interprets sequences (`DISABLE_NEWLINE_AUTO_RETURN`).
+
 ## Version 0.26.3
 
 Two things a runner, a shell and a supervisor need of a started program and its
@@ -192,16 +204,16 @@ conditional on the target.
 
 ```toml
 [dependencies]
-openkal = "0.26.3"
+openkal = "0.26.4"
 
 [target.'cfg(os = "linux")'.dependencies]
-openkal-linux = "0.27.4"
+openkal-linux = "0.27.6"
 
 [target.'cfg(os = "macos")'.dependencies]
-openkal-macos = "0.24.3"
+openkal-macos = "0.24.5"
 
 [target.'cfg(windows)'.dependencies]
-openkal-windows = "0.23.3"
+openkal-windows = "0.23.6"
 ```
 
 The program imports the interface and names no implementation.
