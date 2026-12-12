@@ -1,11 +1,11 @@
 /* openkal.datagram --- messages with boundaries, sent without a connection.
  *
- * A SEPARATE INTERFACE FROM `openkal.link', for the reason clause 6.4 gives: a
+ * A SEPARATE INTERFACE FROM `openkal.conn', for the reason clause 6.4 gives: a
  * datagram and a connection are two resources, and an operation that some
  * resources of an interface can never satisfy does not belong in it. A datagram
  * has no connection, so a connect, an accept and a half-close can never apply to
  * it; ordering and delivery are not properties it has, as they are of every
- * shape of a link. Merging them would produce exactly the interface this
+ * shape of a connection. Merging them would produce exactly the interface this
  * specification's decomposition exists to avoid (clause 7.22).
  *
  * AND IT IS THE EASIER HALF TO PROVIDE. A board that carries an IP stack
@@ -48,7 +48,7 @@ int kal_datagram_local(struct kal_datagram d, struct kal_endpoint* out);
 
 /* Sends one message.
  *
- * Sending and receiving are independent in the sense `link.h' states for a
+ * Sending and receiving are independent in the sense `conn.h' states for a
  * connection (version 0.13): a context waiting in kal_datagram_recv_from shall
  * not delay a send upon the same socket from another context.
  *

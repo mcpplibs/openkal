@@ -3,8 +3,8 @@
 // Clause 3.4 excludes name resolution from the specification in terms: an
 // implementation shall not be required to parse an unbounded set of name
 // schemes. That exclusion is about what an IMPLEMENTATION must provide, and it
-// leaves every caller of openkal.link with the same small problem --- a
-// configuration file says "127.0.0.1:8080" and kal_link_connect takes bytes and a
+// leaves every caller of openkal.conn with the same small problem --- a
+// configuration file says "127.0.0.1:8080" and kal_conn_open takes bytes and a
 // number.
 //
 // Solving it once here is what this package is for. Nothing below reaches the

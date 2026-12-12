@@ -87,16 +87,16 @@ void okc_declarations_c(void)
     (void)sizeof(&kal_fs_unlock);
     (void)sizeof(&kal_fs_write_at);
     (void)sizeof(&kal_interfaces);
-    (void)sizeof(&kal_link_accept);
-    (void)sizeof(&kal_link_adopt);
-    (void)sizeof(&kal_link_connect);
-    (void)sizeof(&kal_link_endpoint);
-    (void)sizeof(&kal_link_limits);
-    (void)sizeof(&kal_link_listen);
-    (void)sizeof(&kal_link_pair);
-    (void)sizeof(&kal_link_receive);
-    (void)sizeof(&kal_link_send);
-    (void)sizeof(&kal_link_shutdown);
+    (void)sizeof(&kal_conn_accept);
+    (void)sizeof(&kal_conn_adopt);
+    (void)sizeof(&kal_conn_open);
+    (void)sizeof(&kal_conn_endpoint);
+    (void)sizeof(&kal_conn_limits);
+    (void)sizeof(&kal_conn_listen);
+    (void)sizeof(&kal_conn_pair);
+    (void)sizeof(&kal_conn_recv);
+    (void)sizeof(&kal_conn_send);
+    (void)sizeof(&kal_conn_shutdown);
     (void)sizeof(&kal_map_file);
     (void)sizeof(&kal_map_release);
     (void)sizeof(&kal_map_sync);
@@ -240,16 +240,16 @@ void okc_declarations_c(void)
 #pragma weak kal_fs_unlock
 #pragma weak kal_fs_write_at
 #pragma weak kal_interfaces
-#pragma weak kal_link_accept
-#pragma weak kal_link_adopt
-#pragma weak kal_link_connect
-#pragma weak kal_link_endpoint
-#pragma weak kal_link_limits
-#pragma weak kal_link_listen
-#pragma weak kal_link_pair
-#pragma weak kal_link_receive
-#pragma weak kal_link_send
-#pragma weak kal_link_shutdown
+#pragma weak kal_conn_accept
+#pragma weak kal_conn_adopt
+#pragma weak kal_conn_open
+#pragma weak kal_conn_endpoint
+#pragma weak kal_conn_limits
+#pragma weak kal_conn_listen
+#pragma weak kal_conn_pair
+#pragma weak kal_conn_recv
+#pragma weak kal_conn_send
+#pragma weak kal_conn_shutdown
 #pragma weak kal_map_file
 #pragma weak kal_map_release
 #pragma weak kal_map_sync
@@ -393,16 +393,16 @@ unsigned long okc_names_reached(void)
     n += (const void*)&kal_fs_unlock != 0;
     n += (const void*)&kal_fs_write_at != 0;
     n += (const void*)&kal_interfaces != 0;
-    n += (const void*)&kal_link_accept != 0;
-    n += (const void*)&kal_link_adopt != 0;
-    n += (const void*)&kal_link_connect != 0;
-    n += (const void*)&kal_link_endpoint != 0;
-    n += (const void*)&kal_link_limits != 0;
-    n += (const void*)&kal_link_listen != 0;
-    n += (const void*)&kal_link_pair != 0;
-    n += (const void*)&kal_link_receive != 0;
-    n += (const void*)&kal_link_send != 0;
-    n += (const void*)&kal_link_shutdown != 0;
+    n += (const void*)&kal_conn_accept != 0;
+    n += (const void*)&kal_conn_adopt != 0;
+    n += (const void*)&kal_conn_open != 0;
+    n += (const void*)&kal_conn_endpoint != 0;
+    n += (const void*)&kal_conn_limits != 0;
+    n += (const void*)&kal_conn_listen != 0;
+    n += (const void*)&kal_conn_pair != 0;
+    n += (const void*)&kal_conn_recv != 0;
+    n += (const void*)&kal_conn_send != 0;
+    n += (const void*)&kal_conn_shutdown != 0;
     n += (const void*)&kal_map_file != 0;
     n += (const void*)&kal_map_release != 0;
     n += (const void*)&kal_map_sync != 0;

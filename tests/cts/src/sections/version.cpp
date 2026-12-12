@@ -57,8 +57,8 @@ void run() {
 #ifdef MCPP_FEATURE_FS
     if (!kal::provides(kal::iface::fs)) agrees = false;
 #endif
-#ifdef MCPP_FEATURE_LINK
-    if (!kal::provides(kal::iface::link)) agrees = false;
+#ifdef MCPP_FEATURE_CONN
+    if (!kal::provides(kal::iface::conn)) agrees = false;
 #endif
 #ifdef MCPP_FEATURE_SPACE
     if (!kal::provides(kal::iface::space)) agrees = false;
@@ -108,7 +108,7 @@ void run() {
                 {"openkal.time", kal::iface::time.bits},       {"openkal.random", kal::iface::random.bits},
                 {"openkal.fs", kal::iface::fs.bits},           {"openkal.process", kal::iface::process.bits},
                 {"openkal.task", kal::iface::task.bits},       {"openkal.exec", kal::iface::exec.bits},
-                {"openkal.terminal", kal::iface::terminal.bits}, {"openkal.link", kal::iface::link.bits},
+                {"openkal.terminal", kal::iface::terminal.bits}, {"openkal.conn", kal::iface::conn.bits},
                 {"openkal.datagram", kal::iface::datagram.bits}, {"openkal.space", kal::iface::space.bits},
                 {"openkal.timeout", kal::iface::timeout.bits}, {"openkal.map", kal::iface::map.bits},
                 {"openkal.region", kal::iface::region.bits},   {"openkal.prof", kal::iface::prof.bits},

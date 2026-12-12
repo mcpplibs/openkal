@@ -26,7 +26,7 @@
 #include "openkal/task.h"
 #include "openkal/exec.h"
 #include "openkal/terminal.h"
-#include "openkal/link.h"
+#include "openkal/conn.h"
 #include "openkal/datagram.h"
 #include "openkal/space.h"
 #include "openkal/map.h"

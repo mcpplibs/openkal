@@ -411,7 +411,7 @@ int kal_process_spawn(const struct kal_spawn* how,
                       struct kal_process* out);
 
 /* A pipe: a pair of streams of which one end is intended to cross a spawn boundary. Named
- * `kal_process_channel' before 0.27, when "channel" came to mean a link's message shape.
+ * `kal_process_channel' before 0.27, when "channel" came to mean a connection's message shape.
  *
  * The caller holds `mine'; `theirs' is what it places in a
  * `kal_spawn_streams'. Bytes written to one end are read from the other, and

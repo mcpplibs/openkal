@@ -1,7 +1,7 @@
 # openkal
 
 openkal is a portable kernel application binary interface: what a program receives from a kernel --
-streams, files, memory, processes, time, links to other programs -- stated once, implemented on each
+streams, files, memory, processes, time, connections to other programs -- stated once, implemented on each
 system. This repository holds the normative specification, the declarations in the two forms it
 distributes them in, and the suite an implementation runs against itself.
 
@@ -33,7 +33,7 @@ Declarations, and no definitions: every function is supplied by an implementatio
 | `openkal.random` | unpredictable bytes | optional |
 | `openkal.exec` | memory a program may execute | optional |
 | `openkal.terminal` | an interactive stream's treatment of what is typed | optional |
-| `openkal.link` | a connection to another program -- bytes, messages, handles -- as a pair, at a name in a directory, at an address | optional |
+| `openkal.conn` | a connection to another program -- bytes, messages, handles -- as a pair, at a name in a directory, at an address | optional |
 | `openkal.datagram` | a message with a boundary, sent without a connection | optional |
 | `openkal.space` | an address space, and a context executing in one | optional |
 | `openkal.timeout` | a bound upon operations that would otherwise wait | optional |
@@ -54,15 +54,15 @@ The verbs are general and a resource's kind is a value, not another set of funct
 
 - **One handle form, one release.** `struct kal_handle { kind, h }` names a handle of any kind;
   `kal_close` releases any owned handle. Each interface keeps its own handle type in its signatures.
-- **One transport.** A link's shape is chosen when it is opened -- a stream (bytes as written, any
+- **One transport.** A connection's shape is chosen when it is opened -- a stream (bytes as written, any
   peer), a stream with handles beside its bytes (a foreign protocol's convention), messages (openkal's
   own, with or without handles) -- and it reaches its peer as a pair, at a name in a
   directory, or at an address. Sending and receiving are the same operations for every shape.
-- **One stream view.** `kal_stream_of` gives the stream of a file or a stream-shaped link.
+- **One stream view.** `kal_stream_of` gives the stream of a file or a stream-shaped connection.
 - **Memory to share is a file with no name** (`KAL_OPEN_ANONYMOUS`), mapped with `openkal.map`.
 
 Only what means the same for every resource is merged (clause 3.4): a file is positioned and a
-connection is half-closed, a datagram has no connection, so files, links and datagrams remain three
+connection is half-closed, a datagram has no connection, so files, connections and datagrams remain three
 interfaces; a pipe (`kal_process_pipe`), a pair of streams made to cross a start, is `openkal.process`'s.
 
 ### Two forms, one statement

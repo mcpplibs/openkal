@@ -168,7 +168,7 @@ struct kal_node_info {
                                                             * is answered here. 0.17 */
 #define KAL_FS_PROP_LOCAL_ENDPOINT ((kal_uintptr)1u << 9)  /* a name here may be a
                                                             * rendezvous of
-                                                            * openkal.link. 0.17 */
+                                                            * openkal.conn. 0.17 */
 #define KAL_FS_PROP_REMOVE_OPEN    ((kal_uintptr)1u << 10) /* a name is removed at
                                                             * once although a file
                                                             * of that name is open.

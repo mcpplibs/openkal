@@ -15,7 +15,7 @@ import okc.process;
 import okc.task;
 import okc.exec;
 import okc.terminal;
-import okc.link;
+import okc.conn;
 import okc.datagram;
 import okc.space;
 import okc.timeout;
@@ -46,7 +46,7 @@ constexpr section_entry sections[] = {
     { "openkal.task",     task::run, true },
     { "openkal.exec",     exec::run, false },
     { "openkal.terminal", terminal::run, false },
-    { "openkal.link",     link::run, false },
+    { "openkal.conn",     link::run, false },
     { "openkal.datagram", datagram::run, false },
     { "openkal.space",    space::run, false },
     { "openkal.timeout",  timeout::run, false },

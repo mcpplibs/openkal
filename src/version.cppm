@@ -52,7 +52,7 @@ inline constexpr interfaces_set process  {KAL_IFACE_PROCESS};
 inline constexpr interfaces_set task     {KAL_IFACE_TASK};
 inline constexpr interfaces_set exec     {KAL_IFACE_EXEC};
 inline constexpr interfaces_set terminal {KAL_IFACE_TERMINAL};
-inline constexpr interfaces_set link     {KAL_IFACE_LINK};     // 0.27: was net's position
+inline constexpr interfaces_set conn     {KAL_IFACE_CONN};     // 0.27: was net's position
 inline constexpr interfaces_set datagram {KAL_IFACE_DATAGRAM};
 inline constexpr interfaces_set space    {KAL_IFACE_SPACE};
 inline constexpr interfaces_set timeout  {KAL_IFACE_TIMEOUT};

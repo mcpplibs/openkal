@@ -108,13 +108,13 @@ constexpr props<Tag> read_props(const kal_uintptr& word) { return props<Tag>{wor
 // The kind a kal_handle carries (0.27): which resource its word is, so that one
 // kal_close and one kal_stream_of serve every resource. A kind and a handle of
 // another resource are never mixed by the type system, so a wrapper of each
-// interface builds the handle (kal::fs::close, kal::link::close, ...); these are
+// interface builds the handle (kal::fs::close, kal::conn::close, ...); these are
 // for a program that holds handles of several kinds, as a receive returns them.
 namespace kind {
 inline constexpr kal_uintptr stream       = KAL_KIND_STREAM;          // borrowed; never released
 inline constexpr kal_uintptr dir          = KAL_KIND_DIR;
 inline constexpr kal_uintptr file         = KAL_KIND_FILE;
-inline constexpr kal_uintptr link         = KAL_KIND_LINK;
+inline constexpr kal_uintptr conn         = KAL_KIND_CONN;
 inline constexpr kal_uintptr listener     = KAL_KIND_LISTENER;
 inline constexpr kal_uintptr process      = KAL_KIND_PROCESS;
 inline constexpr kal_uintptr job          = KAL_KIND_JOB;

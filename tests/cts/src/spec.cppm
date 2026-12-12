@@ -40,7 +40,7 @@ constexpr const char* name_of(kind k) {
 // can be read side by side.
 enum class interface_id {
     abort, stream, memory, env, time, fs, process, task,
-    terminal, link, datagram, space, timeout, map, region, prof, debug, secret, count
+    terminal, conn, datagram, space, timeout, map, region, prof, debug, secret, count
 };
 
 struct interface_row {
@@ -118,13 +118,13 @@ inline constexpr interface_row inventory[] = {
       false,
 #endif
       "terminal" },
-    { "openkal.link",     false,
-#ifdef MCPP_FEATURE_LINK
+    { "openkal.conn",     false,
+#ifdef MCPP_FEATURE_CONN
       true,
 #else
       false,
 #endif
-      "link" },
+      "conn" },
     { "openkal.datagram", false,
 #ifdef MCPP_FEATURE_DATAGRAM
       true,

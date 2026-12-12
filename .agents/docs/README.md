@@ -7,7 +7,7 @@ A record is dated and describes the surface of its date. **The current surface i
 
 - [openkal 0.27: convergence](2026-12-13-openkal-0.27-convergence-design.md) --- one release
   (`kal_close`), one enquiry of properties (`kal_props`), one stream view (`kal_stream_of`), one
-  transport (`openkal.link`), a file with no name; the vocabulary each word keeps (§3.7).
+  transport (`openkal.conn`), a file with no name; the vocabulary each word keeps (§3.7).
 
 ## Active
 
@@ -20,7 +20,7 @@ A record is dated and describes the surface of its date. **The current surface i
 These records name operations 0.27 replaced. Their reasoning stands; read each name through
 [`docs/migration/0.27.toml`](../../docs/migration/0.27.toml) (`kal_<iface>_close` is `kal_close`,
 `kal_<iface>_props()` is `kal_props`, `kal_fs_stream` and `kal_net_stream` are `kal_stream_of`,
-`openkal.net` and `openkal.channel` are `openkal.link`, `kal_process_channel` is `kal_process_pipe`).
+`openkal.net` and `openkal.channel` are `openkal.conn`, `kal_process_channel` is `kal_process_pipe`).
 
 - 2026-08-22-ecosystem-closure-design.md
 - 2026-08-27-capability-completeness-across-the-ecosystem.md

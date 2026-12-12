@@ -1,6 +1,6 @@
 // openkal.datagram --- messages with boundaries, sent without a connection.
 //
-// A separate interface from openkal.link, for the reason clause 6.4 gives: a
+// A separate interface from openkal.conn, for the reason clause 6.4 gives: a
 // datagram and a connection are two resources, and an operation that some
 // resources of an interface can never satisfy does not belong in it. A datagram
 // has no connection, so a connect, an accept and a half-close never apply to it;

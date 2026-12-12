@@ -26,7 +26,7 @@
 #define OPENKAL_TIMEOUT_H
 #include "types.h"
 #include "stream.h"
-#include "link.h"
+#include "conn.h"
 #include "datagram.h"
 #include "process.h"
 
@@ -37,7 +37,7 @@ extern "C" {
 kal_intptr kal_timeout_read (struct kal_stream s, void*       buf, kal_uintptr len, kal_u64 timeout_ns);
 kal_intptr kal_timeout_write(struct kal_stream s, const void* buf, kal_uintptr len, kal_u64 timeout_ns);
 
-int kal_timeout_accept(struct kal_listener l, kal_u64 timeout_ns, struct kal_link* out);
+int kal_timeout_accept(struct kal_listener l, kal_u64 timeout_ns, struct kal_conn* out);
 
 kal_intptr kal_timeout_recv_from(struct kal_datagram d, void* buf, kal_uintptr len,
                                  struct kal_endpoint* from, kal_u64 timeout_ns);

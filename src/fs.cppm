@@ -132,8 +132,8 @@ inline constexpr props executable    {KAL_FS_PROP_EXECUTABLE};
 // A rename that fails rather than replaces (KAL_RENAME_NO_REPLACE) is answered
 // on this volume. Version 0.17.
 inline constexpr props rename_no_replace{KAL_FS_PROP_RENAME_NO_REPLACE};
-// A name in this directory may be a rendezvous of openkal.link
-// (kal_link_listen). Version 0.17.
+// A name in this directory may be a rendezvous of openkal.conn
+// (kal_conn_listen). Version 0.17.
 inline constexpr props local_endpoint{KAL_FS_PROP_LOCAL_ENDPOINT};
 // A name is removed at once although a file of that name is open (clause
 // 7.14). Version 0.17.

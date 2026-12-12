@@ -172,14 +172,14 @@ kal_secret_get
 kal_secret_open
 kal_secret_put
 kal_secret_remove
-# openkal.link
-kal_link_accept
-kal_link_adopt
-kal_link_connect
-kal_link_endpoint
-kal_link_limits
-kal_link_listen
-kal_link_pair
-kal_link_receive
-kal_link_send
-kal_link_shutdown
+# openkal.conn
+kal_conn_accept
+kal_conn_adopt
+kal_conn_open
+kal_conn_endpoint
+kal_conn_limits
+kal_conn_listen
+kal_conn_pair
+kal_conn_recv
+kal_conn_send
+kal_conn_shutdown

@@ -369,8 +369,8 @@ jobs:
           - { os: ubuntu-24.04, toolchain: 'gcc@16.1.0',  implementation: openkal-linux,   features: 'full,optional,secret,foreground' }
           - { os: ubuntu-24.04, toolchain: 'llvm@22.1.8', implementation: openkal-linux,   features: 'full,optional,secret,foreground' }
           - { os: macos-15,     toolchain: 'llvm@20.1.7', implementation: openkal-macos,   features: 'full,optional,secret,foreground' }
-          - { os: windows-2022, toolchain: 'llvm@20.1.7', implementation: openkal-windows, features: 'full,region,exec,map,secret,foreground,link' }
-          - { os: windows-2022, toolchain: 'msvc@system', implementation: openkal-windows, features: 'full,region,exec,map,secret,foreground,link' }
+          - { os: windows-2022, toolchain: 'llvm@20.1.7', implementation: openkal-windows, features: 'full,region,exec,map,secret,foreground,conn' }
+          - { os: windows-2022, toolchain: 'msvc@system', implementation: openkal-windows, features: 'full,region,exec,map,secret,foreground,conn' }
     defaults:
       run:
         shell: bash

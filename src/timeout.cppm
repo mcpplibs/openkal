@@ -21,7 +21,7 @@ module;
 export module openkal.timeout;
 export import openkal.types;
 export import openkal.stream;
-export import openkal.link;
+export import openkal.conn;
 export import openkal.datagram;
 export import openkal.process;
 
@@ -45,9 +45,9 @@ inline kal_intptr write(kal_stream s, const void* p, kal_uintptr n, kal_u64 ns) 
     return kal_timeout_write(s, p, n, ns);
 }
 
-// Shaped like kal::link::accept, because it is that operation with a bound.
-inline kal::link::link_result accept(kal_listener l, kal_u64 ns) {
-    kal_link c{};
+// Shaped like kal::conn::accept, because it is that operation with a bound.
+inline kal::conn::conn_result accept(kal_listener l, kal_u64 ns) {
+    kal_conn c{};
     const int e = kal_timeout_accept(l, ns, &c);
     return { c, e };
 }

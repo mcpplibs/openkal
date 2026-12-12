@@ -44,15 +44,15 @@ int kal_stream_flush(struct kal_stream s);
  * had to assume would be silently wrong for one of the two cases. */
 kal_uintptr kal_stream_props(struct kal_stream s);
 
-/* The stream a resource is read and written through: a file (KAL_KIND_FILE), a stream-shaped link
- * (KAL_KIND_LINK), a stream itself or an end of a pipe. Borrowed from the resource and valid while it
+/* The stream a resource is read and written through: a file (KAL_KIND_FILE), a stream-shaped connection
+ * (KAL_KIND_CONN), a stream itself or an end of a pipe. Borrowed from the resource and valid while it
  * is open. A kind that has no stream gives a stream on which every operation is kal_err_invalid.
  * Version 0.27: replaces kal_fs_stream, kal_net_stream and kal_channel_stream. */
 struct kal_stream kal_stream_of(struct kal_handle h);
 
 /* Releases an owned handle of any kind. The meaning is the same for every kind: the caller's
  * reference ends, and the resource is not ended by it --- a program keeps running, a unit keeps its
- * members, a link's peer sees the end of input. An implementation shall not treat a released handle as
+ * members, a connection's peer sees the end of input. An implementation shall not treat a released handle as
  * valid. A stream (KAL_KIND_STREAM) is borrowed and is not released; it and a kind this version does
  * not assign are ignored. Version 0.27: replaces the release of every interface. */
 void kal_close(struct kal_handle h);

@@ -7,11 +7,11 @@ consumers has a migration note in [`migration/`](migration/).
 
 The surface converges (entry 72): one release (`kal_close`, over `struct kal_handle` and its kind),
 one interface-properties enquiry (`kal_props`), one stream view (`kal_stream_of`), one transport
-(`openkal.link`, its shape chosen when opened, replacing `openkal.net` and `openkal.channel`), and a
+(`openkal.conn`, its shape chosen when opened, replacing `openkal.net` and `openkal.channel`), and a
 file with no name (`KAL_OPEN_ANONYMOUS`, clause 7.23). `openkal.datagram` stays its own interface;
 `kal_process_channel` is renamed `kal_process_pipe` (and `KAL_PROCESS_PROP_CHANNEL`
-`KAL_PROCESS_PROP_PIPE`), because "channel" came to mean a link's message shape. A stream received on
-a link is `KAL_KIND_STREAM_OWNED`. 43 names are removed and 14 added (175 to 146). See
+`KAL_PROCESS_PROP_PIPE`), because "channel" came to mean a connection's message shape. A stream received on
+a connection is `KAL_KIND_STREAM_OWNED`. 43 names are removed and 14 added (175 to 146). See
 [`model.md`](model.md), [`migration/0.27.md`](migration/0.27.md) and the design
 `.agents/docs/2026-12-13-openkal-0.27-convergence-design.md`.
 

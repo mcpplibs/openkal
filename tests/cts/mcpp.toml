@@ -71,7 +71,7 @@ terminal = []
 # A CONNECTION TO ANOTHER PROGRAM (version 0.27, clause 7.22), which replaced net and channel:
 # reached at a name in a directory (fs); its message shapes carry a stream made by kal_process_pipe
 # (process).
-link     = ["fs", "process"]
+conn     = ["fs", "process"]
 datagram = []
 space    = ["process"]   # a started context is waited for as a process
 timeout  = []
@@ -136,7 +136,7 @@ foreground = ["process"]
 # bare-metal one provides it only if its board has a source, and neither is a
 # deviation. The caller names this set for an implementation that provides
 # these interfaces and omits it for one that does not.
-optional = ["exec", "random", "terminal", "link", "datagram", "space", "timeout", "map", "region", "prof", "debug"]
+optional = ["exec", "random", "terminal", "conn", "datagram", "space", "timeout", "map", "region", "prof", "debug"]
 
 # The kinds of examination. Behaviour is always performed; the other three are
 # selected, because each costs time that a reader running the suite to answer
