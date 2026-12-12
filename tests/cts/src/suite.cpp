@@ -46,7 +46,7 @@ constexpr section_entry sections[] = {
     { "openkal.task",     task::run, true },
     { "openkal.exec",     exec::run, false },
     { "openkal.terminal", terminal::run, false },
-    { "openkal.conn",     link::run, false },
+    { "openkal.conn",     conn::run, false },
     { "openkal.datagram", datagram::run, false },
     { "openkal.space",    space::run, false },
     { "openkal.timeout",  timeout::run, false },
