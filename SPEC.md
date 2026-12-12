@@ -1436,8 +1436,10 @@ memory's length once, a second `kal_fs_truncate` fails. A program that hands
 memory to another therefore gives it its length once and maps it; that is the
 use every environment serves. The
 natural shapes: a memory file (Linux); a shared memory object whose name is
-removed as soon as it is made (macOS); a section the paging file backs, made
-when its length is given (Windows). Clause 11, entry 72.
+removed as soon as it is made (macOS); a temporary file the environment removes
+with its last handle, opened sharing nothing so that no other program opens it
+by its name (Windows, where a section the paging file backs needs its length
+when it is made, before a length is given). Clause 11, entry 72.
 
 ## 8. Evolution
 
