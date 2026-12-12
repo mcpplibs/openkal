@@ -1,5 +1,7 @@
 # Capability completeness across the openkal ecosystem
 
+> Written before openkal 0.27, which replaced some names used here; read them through `docs/migration/0.27.toml`. The current surface is `SPEC.md` and `docs/model.md`.
+
 **Date**: 2026-08-27
 **Scope**: openkal 0.8 and every repository that implements or consumes it
 **Status**: implemented. Sections 0–8 are the plan as it was reviewed and are

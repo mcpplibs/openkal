@@ -321,7 +321,7 @@ void run() {
         // The property word and the operations must agree, which is what clause
         // 6.2 requires of a word and is the only thing that can be observed of
         // an operation an implementation declines.
-        if (kal::process::has(kal::process::channel))
+        if (kal::process::has(kal::process::pipes))
             observe(kind::behaviour, rc == kal_ok,
                     "a claimed channel is provided when asked for");
         else
@@ -336,7 +336,7 @@ void run() {
     if (kal::process::has(kal::process::runs_to_end)) {
         observe(kind::behaviour, !kal::process::has(kal::process::terminate),
                 "a program that runs to its end first is not claimed terminable");
-        observe(kind::behaviour, !kal::process::has(kal::process::channel),
+        observe(kind::behaviour, !kal::process::has(kal::process::pipes),
                 "a program that runs to its end first is not claimed to share a channel");
         kal_process child{};
         if (start_copy_running("openkal-conformance-child", argument_for(errand::exit_with_33), child)) {
@@ -518,7 +518,7 @@ void run() {
         observe(kind::abi, sizeof(kal_spawn_streams) == 3 * sizeof(kal_uintptr),
                 "the stream selection occupies three machine words");
         const kal_uintptr assigned = (kal::process::terminate | kal::process::stream_passing
-                                    | kal::process::exit_status | kal::process::channel
+                                    | kal::process::exit_status | kal::process::pipes
                                     | kal::process::grant_dir
                                     | kal::process::bound_lifetime
                                     | kal::process::job
@@ -624,7 +624,7 @@ void run() {
                 observe(kind::behaviour, ran && spawned == kal_ok && terminated == 0 && status == 60,
                         "a position given the null device reads the end of input and accepts every write");
                 kal_stream mine{}, theirs{};
-                if (kal::process::has(kal::process::channel)
+                if (kal::process::has(kal::process::pipes)
                     && kal_process_pipe(&mine, &theirs) == kal_ok) {
                     const kal_spawn_streams placed{ {0}, theirs, {0} };
                     spawned = -1;
@@ -689,7 +689,7 @@ void run() {
                 }
 #ifdef MCPP_FEATURE_FOREGROUND
                 kal_stream mine{}, theirs{};
-                if (kal::process::has(kal::process::channel) && kal_process_pipe(&mine, &theirs) == kal_ok) {
+                if (kal::process::has(kal::process::pipes) && kal_process_pipe(&mine, &theirs) == kal_ok) {
                     observe(kind::behaviour, kal_process_job_foreground(mine, nullptr) == kal_err_invalid,
                             "the foreground of a stream that is not a terminal is invalid");
                     kal::process::close_pipe(theirs);

@@ -167,9 +167,9 @@ int main() {
         if (made) {
             // The stream of a file is a stream. It is not converted, it is not
             // a number reinterpreted --- the operation's type says so.
-            kal_stream s = kal_fs_stream(f);
+            kal_stream s = kal::fs::stream_of(f);
             kal_stream_write(s, "0123456789", 10);
-            kal_fs_close_file(f);
+            kal::fs::close(f);
         }
 
         // The caller states how much of the structure exists on its side, and
@@ -191,9 +191,9 @@ int main() {
             kal_u64 at = 0;
             sought = kal_fs_seek(g, 6, kal::fs::seek_set, &at) == kal_ok && at == 6;
             char buf[8] = {};
-            const kal_intptr r = kal_stream_read(kal_fs_stream(g), buf, 4);
+            const kal_intptr r = kal_stream_read(kal::fs::stream_of(g), buf, 4);
             sought = sought && r == 4 && buf[0] == '6' && buf[3] == '9';
-            kal_fs_close_file(g);
+            kal::fs::close(g);
         }
 
         kal_file escape{};
@@ -261,7 +261,7 @@ int main() {
             bool spawned = kal_process_spawn(&how, "bin/sh", 6, argv, lens, 3,
                                              nullptr, nullptr, 0, nullptr, &p) == kal_ok;
             int status = -1, terminated = 1;
-            if (spawned) { kal_process_wait(p, &status, &terminated); kal_process_close(p); }
+            if (spawned) { kal_process_wait(p, &status, &terminated); kal::process::close(p); }
 
             // And a program that fails is distinguished from one that succeeds,
             // so that a status of zero is evidence rather than a default.
@@ -270,7 +270,7 @@ int main() {
             bool second = kal_process_spawn(&how, "bin/sh", 6, argv2, lens, 3,
                                             nullptr, nullptr, 0, nullptr, &q) == kal_ok;
             int status2 = -1, terminated2 = 1;
-            if (second) { kal_process_wait(q, &status2, &terminated2); kal_process_close(q); }
+            if (second) { kal_process_wait(q, &status2, &terminated2); kal::process::close(q); }
 
             observe(spawned && status == 0 && terminated == 0
                  && second  && status2 == 3 && terminated2 == 0,

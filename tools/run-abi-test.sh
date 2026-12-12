@@ -62,7 +62,7 @@ for o in "$work/obj"/*.o; do
         --redefine-sym kal_fs_file_info=okabi_under_fs_file_info \
         --redefine-sym kal_version=okabi_under_version \
         --redefine-sym kal_interfaces=okabi_under_interfaces \
-        --redefine-sym kal_exec_props=okabi_under_exec_props \
+        --redefine-sym kal_props=okabi_under_props \
         "$o" "$work/obj2/$(basename "$o")"
 done
 $cxx -std=c++23 -O1 -fPIC -fno-exceptions -fno-rtti -I"$here/include" \

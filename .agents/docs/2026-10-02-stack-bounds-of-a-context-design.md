@@ -1,5 +1,7 @@
 # Stack bounds of an execution context — analysis and design
 
+> Written before openkal 0.27, which replaced some names used here; read them through `docs/migration/0.27.toml`. The current surface is `SPEC.md` and `docs/model.md`.
+
 Second edition, 2026-10-02. **This edition reverses the first one's verdict and
 is the one to read**; the first edition's conclusion ("not admissible, do not
 add") was reached before the three platforms were measured, and the measurement

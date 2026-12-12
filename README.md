@@ -11,6 +11,7 @@ distributes them in, and the suite an implementation runs against itself.
 | [`SURFACE.txt`](SURFACE.txt) | every name an implementation exports, by interface (normative) |
 | [`include/`](include/), [`src/`](src/) | the declarations: C headers, and C++ modules over them |
 | [`tests/cts/`](tests/cts/) | the conformance suite |
+| [`docs/model.md`](docs/model.md) | **the model in one page**: resources, handles and kinds, the general operations, which transport for which need |
 | [`docs/`](docs/) | [changes](docs/CHANGES.md), [migration notes](docs/migration/), [what a consumer may assume](docs/consumers.md), [conformance](docs/conformance.md), [the kit](docs/kit.md) |
 
 ## The interfaces
@@ -48,7 +49,8 @@ from the linker, from `kal_interfaces`, or before building from the package's
 
 ### The shape of the surface
 
-The verbs are general and a resource's kind is a value, not another set of functions:
+The verbs are general and a resource's kind is a value, not another set of functions
+([`docs/model.md`](docs/model.md) has every word and which call answers which need):
 
 - **One handle form, one release.** `struct kal_handle { kind, h }` names a handle of any kind;
   `kal_close` releases any owned handle. Each interface keeps its own handle type in its signatures.
@@ -61,7 +63,7 @@ The verbs are general and a resource's kind is a value, not another set of funct
 
 Only what means the same for every resource is merged (clause 3.4): a file is positioned and a
 connection is half-closed, a datagram has no connection, so files, links and datagrams remain three
-interfaces.
+interfaces; a pipe (`kal_process_pipe`), a pair of streams made to cross a start, is `openkal.process`'s.
 
 ### Two forms, one statement
 

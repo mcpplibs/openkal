@@ -41,7 +41,7 @@ void run() {
 #else
     const kal_uintptr g = kal_memory_granularity();
     const kal_uintptr props = kal_props(kal::macros::KAL_IFACE_REGION_M);
-    claim("kal_region_props", props);
+    claim("kal_props(KAL_IFACE_REGION)", props);
 
     // A RANGE BACKED AT ONCE. Aligned more coarsely than the granularity, as an
     // allocator of a general kind asks for its segments.

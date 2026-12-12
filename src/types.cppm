@@ -69,7 +69,7 @@ export namespace kal {
 
 // A capability word, carrying the interface it belongs to in its type.
 //
-// Clause 6.2 gives each interface a word named kal_<interface>_props and
+// Clause 6.2 gives each interface a word, which kal_props answers (0.27), and
 // positions within it. Every such word is a kal_uintptr, so a program that
 // tests a file-system position against the task word compiles, runs, and
 // answers a question nobody asked. The position numbers are small and several
@@ -104,5 +104,23 @@ struct props {
 // interface it belongs to.
 template <class Tag>
 constexpr props<Tag> read_props(const kal_uintptr& word) { return props<Tag>{word}; }
+
+// The kind a kal_handle carries (0.27): which resource its word is, so that one
+// kal_close and one kal_stream_of serve every resource. A kind and a handle of
+// another resource are never mixed by the type system, so a wrapper of each
+// interface builds the handle (kal::fs::close, kal::link::close, ...); these are
+// for a program that holds handles of several kinds, as a receive returns them.
+namespace kind {
+inline constexpr kal_uintptr stream       = KAL_KIND_STREAM;          // borrowed; never released
+inline constexpr kal_uintptr dir          = KAL_KIND_DIR;
+inline constexpr kal_uintptr file         = KAL_KIND_FILE;
+inline constexpr kal_uintptr link         = KAL_KIND_LINK;
+inline constexpr kal_uintptr listener     = KAL_KIND_LISTENER;
+inline constexpr kal_uintptr process      = KAL_KIND_PROCESS;
+inline constexpr kal_uintptr job          = KAL_KIND_JOB;
+inline constexpr kal_uintptr secret       = KAL_KIND_SECRET;
+inline constexpr kal_uintptr datagram     = KAL_KIND_DATAGRAM;
+inline constexpr kal_uintptr stream_owned = KAL_KIND_STREAM_OWNED;    // the caller's to release
+}
 
 }  // namespace kal

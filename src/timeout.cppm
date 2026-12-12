@@ -45,9 +45,8 @@ inline kal_intptr write(kal_stream s, const void* p, kal_uintptr n, kal_u64 ns) 
     return kal_timeout_write(s, p, n, ns);
 }
 
-struct conn_result { kal_link c; int e; };
-
-inline conn_result accept(kal_listener l, kal_u64 ns) {
+// Shaped like kal::link::accept, because it is that operation with a bound.
+inline kal::link::link_result accept(kal_listener l, kal_u64 ns) {
     kal_link c{};
     const int e = kal_timeout_accept(l, ns, &c);
     return { c, e };

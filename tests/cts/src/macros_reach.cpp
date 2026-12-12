@@ -30,7 +30,7 @@ namespace {
 static_assert(kal::macros::KAL_PROCESS_PROP_TERMINATE_M      == 1u);
 static_assert(kal::macros::KAL_PROCESS_PROP_STREAM_PASSING_M == 2u);
 static_assert(kal::macros::KAL_PROCESS_PROP_EXIT_STATUS_M    == 4u);
-static_assert(kal::macros::KAL_PROCESS_PROP_CHANNEL_M        == 8u);
+static_assert(kal::macros::KAL_PROCESS_PROP_PIPE_M           == 8u);
 static_assert(kal::macros::KAL_PROCESS_PROP_GRANT_DIR_M      == 16u);
 static_assert(kal::macros::KAL_PROCESS_PROP_BOUND_LIFETIME_M == 32u);
 static_assert(kal::macros::KAL_PROCESS_PROP_JOB_M            == 64u);

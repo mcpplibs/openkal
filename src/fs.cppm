@@ -132,7 +132,7 @@ inline constexpr props executable    {KAL_FS_PROP_EXECUTABLE};
 // A rename that fails rather than replaces (KAL_RENAME_NO_REPLACE) is answered
 // on this volume. Version 0.17.
 inline constexpr props rename_no_replace{KAL_FS_PROP_RENAME_NO_REPLACE};
-// A name in this directory may be a rendezvous of openkal.net
+// A name in this directory may be a rendezvous of openkal.link
 // (kal_link_listen). Version 0.17.
 inline constexpr props local_endpoint{KAL_FS_PROP_LOCAL_ENDPOINT};
 // A name is removed at once although a file of that name is open (clause
@@ -174,6 +174,7 @@ inline constexpr open_flags create   {KAL_OPEN_CREATE};
 inline constexpr open_flags exclusive{KAL_OPEN_EXCLUSIVE};
 inline constexpr open_flags truncate {KAL_OPEN_TRUNCATE};
 inline constexpr open_flags append   {KAL_OPEN_APPEND};
+inline constexpr open_flags anonymous{KAL_OPEN_ANONYMOUS};
 }
 
 // The mode of kal_fs_lock, in its own kind for the reason `open_flags' is in

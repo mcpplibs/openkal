@@ -1,5 +1,7 @@
 # openkal 0.11:把 spawn 家族收敛成一个操作
 
+> Written before openkal 0.27, which replaced some names used here; read them through `docs/migration/0.27.toml`. The current surface is `SPEC.md` and `docs/model.md`.
+
 > 前提变了:**openkal 还没有外部用户**,处在前期设计与内部验证阶段。所以
 > clause 8「不许改已有声明」这条**在 0.x 期间不作为约束**——可以删。
 >

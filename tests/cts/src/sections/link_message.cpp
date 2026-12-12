@@ -6,7 +6,7 @@ import openkal.macros;
 import openkal.stream;
 import openkal.process;
 import openkal.link;
-import openkal.fs;      // a channel reached by a name is in a directory
+import openkal.fs;      // a message link reached at a name is in a directory
 import okc.report;
 import okc.spec;
 
@@ -14,17 +14,13 @@ namespace okc::link {
 #ifdef MCPP_FEATURE_LINK
 namespace {
 
-// The calls of 0.26's net and channel interfaces, spelled in 0.27's link (clause 7.22).
-constexpr kal_uintptr kStream = 0;
+// Helpers that spell the calls this section makes in 0.27's link (clause 7.22).
 constexpr kal_uintptr kMessages = kal::macros::KAL_LINK_MESSAGE_M | kal::macros::KAL_LINK_HANDLES_M;
-int listen_address(const kal_endpoint* e, kal_listener* out) { const kal_place p{sizeof(kal_place), kal_dir{}, nullptr, 0, e}; return kal_link_listen(kStream, &p, out); }
-int connect_address(const kal_endpoint* e, kal_link* out) { const kal_place p{sizeof(kal_place), kal_dir{}, nullptr, 0, e}; return kal_link_connect(kStream, &p, out); }
 int listen_name(kal_uintptr shape, kal_dir d, const char* n, kal_uintptr len, kal_listener* out) { const kal_place p{sizeof(kal_place), d, n, len, nullptr}; return kal_link_listen(shape, &p, out); }
 int connect_name(kal_uintptr shape, kal_dir d, const char* n, kal_uintptr len, kal_link* out) { const kal_place p{sizeof(kal_place), d, n, len, nullptr}; return kal_link_connect(shape, &p, out); }
 kal_stream link_stream(kal_link l) { return kal_stream_of(kal_handle{kal::macros::KAL_KIND_LINK_M, l.h}); }
 void link_close(kal_link l) { kal_close(kal_handle{kal::macros::KAL_KIND_LINK_M, l.h}); }
 void listener_close(kal_listener l) { kal_close(kal_handle{kal::macros::KAL_KIND_LISTENER_M, l.h}); }
-int endpoint_of(kal_uintptr kind, kal_uintptr h, int which, kal_endpoint* out) { return kal_link_endpoint(kal_handle{kind, h}, which, out); }
 int msg_send(kal_link l, const void* bytes, kal_uintptr len, const kal_handle* hs, kal_uintptr n) {
     kal_message m{sizeof(kal_message), const_cast<void*>(bytes), len, const_cast<kal_handle*>(hs), n};
     kal_uintptr sent = 0;
@@ -49,7 +45,7 @@ bool same(const char* a, const char* b, kal_uintptr n) {
 }
 
 // One message of bytes and no handle, received whole into room enough.
-bool round_trip(kal_channel from, kal_channel to, const char* text, kal_uintptr n) {
+bool round_trip(kal_link from, kal_link to, const char* text, kal_uintptr n) {
     if (msg_send(from, text, n, nullptr, 0) != kal_ok) return false;
     char buf[64];
     kal_uintptr len = 0, count = 0;
@@ -58,13 +54,13 @@ bool round_trip(kal_channel from, kal_channel to, const char* text, kal_uintptr 
 }
 
 void messages() {
-    kal_channel a{}, b{};
+    kal_link a{}, b{};
     if (kal_link_pair(kMessages, &a, &b) != kal_ok) {
-        observe(kind::behaviour, false, "a pair of endpoints is made");
+        observe(kind::behaviour, false, "a pair of message links is made");
         return;
     }
     observe(kind::behaviour, round_trip(a, b, "first", 5) && round_trip(b, a, "back", 4),
-            "a message sent on one endpoint is received on the other, either way");
+            "a message sent on one end is received at the other, either way");
 
     observe(kind::behaviour,
             msg_send(a, "one", 3, nullptr, 0) == kal_ok && msg_send(a, "two!", 4, nullptr, 0) == kal_ok,
@@ -93,14 +89,14 @@ void messages() {
 }
 
 void handles() {
-    kal_channel a{}, b{}, c{}, d{};
+    kal_link a{}, b{}, c{}, d{};
     if (kal_link_pair(kMessages, &a, &b) != kal_ok || kal_link_pair(kMessages, &c, &d) != kal_ok) {
         observe(kind::behaviour, false, "two pairs are made");
         return;
     }
-    // A channel carried on a channel: the receiver's copy speaks to the same peer.
+    // A message link carried on a message link: the receiver's copy speaks to the same peer.
     const kal_handle sent{ kal::macros::KAL_KIND_LINK_M, c.h };
-    observe(kind::behaviour, msg_send(a, "c", 1, &sent, 1) == kal_ok, "a channel is sent with a message");
+    observe(kind::behaviour, msg_send(a, "c", 1, &sent, 1) == kal_ok, "a message link is sent with a message");
     link_close(c);   // the sender's own; the receiver's copy stays
     char buf[8];
     kal_handle got[2]{};
@@ -112,9 +108,9 @@ void handles() {
                        && len == 1 && count == 1 && got[0].kind == kal::macros::KAL_KIND_LINK_M;
     observe(kind::behaviour, received, "and it is received with its handle, of the kind sent");
     if (received) {
-        const kal_channel copy{ got[0].h };
+        const kal_link copy{ got[0].h };
         observe(kind::behaviour, round_trip(copy, d, "via", 3),
-                "the received channel speaks to the same peer, after the sender released its own");
+                "the received link speaks to the same peer, after the sender released its own");
         link_close(copy);
     }
 
@@ -126,32 +122,32 @@ void handles() {
         kal_close(kal_handle{kal::macros::KAL_KIND_STREAM_OWNED_M, (theirs).h});
         const bool got_stream = sent_stream
             && msg_receive(b, buf, sizeof buf, &len, got, 2, &count) == kal_ok
-            && count == 1 && got[0].kind == kal::macros::KAL_KIND_STREAM_M;
+            && count == 1 && got[0].kind == kal::macros::KAL_KIND_STREAM_OWNED_M;
         if (got_stream) {
             const kal_stream copy{ got[0].h };
             const bool wrote = kal_stream_write(copy, "ok", 2) == 2;
             kal_close(kal_handle{kal::macros::KAL_KIND_STREAM_OWNED_M, (copy).h});
             char read[4];
             observe(kind::behaviour, wrote && kal_stream_read(mine, read, sizeof read) == 2 && same(read, "ok", 2),
-                    "a stream is carried: what is written through the received copy is read at its far end");
+                    "a stream is carried, received as KAL_KIND_STREAM_OWNED: what is written through the received copy is read at its far end");
         } else {
             observe(kind::behaviour, false, "a stream is carried");
         }
         kal_close(kal_handle{kal::macros::KAL_KIND_STREAM_OWNED_M, (mine).h});
     }
 
-    // A stream that is not an endpoint is not adopted as one; an endpoint's own stream is.
-    kal_channel adopted{};
+    // A stream that is not one end of a message link is not adopted as one; an end's own stream is.
+    kal_link adopted{};
     observe(kind::behaviour, kal_link_adopt(link_stream(b), kMessages, &adopted) == kal_ok,
-            "an endpoint placed where a stream goes is taken back as the channel it is");
+            "a link placed where a stream goes is taken back as the link it is");
     if (adopted.h != 0) {
         observe(kind::behaviour, round_trip(a, adopted, "adopt", 5), "and it receives what its peer sends");
     }
     kal_stream pipe_mine{}, pipe_theirs{};
     if (kal_process_pipe(&pipe_mine, &pipe_theirs) == kal_ok) {
-        kal_channel not_one{};
+        kal_link not_one{};
         observe(kind::behaviour, kal_link_adopt(pipe_mine, kMessages, &not_one) == kal_err_invalid,
-                "a stream that is not one end of a channel is kal_err_invalid");
+                "a stream that is not one end of a message link is kal_err_invalid");
         kal_close(kal_handle{kal::macros::KAL_KIND_STREAM_OWNED_M, (pipe_mine).h});
         kal_close(kal_handle{kal::macros::KAL_KIND_STREAM_OWNED_M, (pipe_theirs).h});
     }
@@ -161,31 +157,31 @@ void handles() {
     link_close(d);
 }
 
-// A CHANNEL REACHED BY A NAME, where the working directory's volume claims
+// A MESSAGE LINK REACHED AT A NAME, where the working directory's volume claims
 // local endpoints: what a connector sends before it is accepted is received
 // once it is, with its handles, and the name's rules are entry 27's.
 void rendezvous() {
     const kal_dir here = kal::fs::working();
-    const char name[] = "okc-channel-rendezvous";
+    const char name[] = "okc-message-rendezvous";
     const kal_uintptr len = sizeof name - 1;
     if ((kal_fs_props(here) & kal::fs::local_endpoint.bits) == 0) {
-        unobserved(kind::behaviour, "a channel reached by a name",
+        unobserved(kind::behaviour, "a message link reached at a name",
                    "the working directory does not claim KAL_FS_PROP_LOCAL_ENDPOINT");
         return;
     }
     kal_fs_remove(here, name, len);
     kal_listener l{};
     const int lr = listen_name(kMessages, here, name, len, &l);
-    observe(kind::behaviour, lr == kal_ok, "a channel listener is opened at a name");
+    observe(kind::behaviour, lr == kal_ok, "a message listener is opened at a name");
     if (lr == kal_ok) {
         kal_listener second{};
         observe(kind::behaviour, listen_name(kMessages, here, name, len, &second) == kal_err_exists,
                 "a second listener at the same name is refused with kal_err_exists");
-        kal_channel c{}, s{};
+        kal_link c{}, s{};
         const int cr = connect_name(kMessages, here, name, len, &c);
-        observe(kind::behaviour, cr == kal_ok, "a channel is connected at the name");
+        observe(kind::behaviour, cr == kal_ok, "a message link is connected at the name");
         if (cr == kal_ok) {
-            kal_channel x{}, y{};
+            kal_link x{}, y{};
             const bool paired = kal_link_pair(kMessages, &x, &y) == kal_ok;
             const kal_handle carried{ kal::macros::KAL_KIND_LINK_M, y.h };
             observe(kind::behaviour, paired && msg_send(c, "hello", 5, &carried, 1) == kal_ok,
@@ -201,7 +197,7 @@ void rendezvous() {
                     && n == 5 && same(buf, "hello", 5) && count == 1 && got[0].kind == kal::macros::KAL_KIND_LINK_M;
                 observe(kind::behaviour, received, "and receives what was sent before, with its handle");
                 if (received) {
-                    const kal_channel copy{ got[0].h };
+                    const kal_link copy{ got[0].h };
                     observe(kind::behaviour, paired && round_trip(x, copy, "far", 3),
                             "the handle carried through a connection made at a name speaks to its peer");
                     link_close(copy);
@@ -222,7 +218,7 @@ void rendezvous() {
     // A connection never accepted ends with the listener.
     kal_listener lone{};
     if (listen_name(kMessages, here, name, len, &lone) == kal_ok) {
-        kal_channel waiting{};
+        kal_link waiting{};
         const bool made = connect_name(kMessages, here, name, len, &waiting) == kal_ok;
         listener_close(lone);
         char b[4];
@@ -234,9 +230,9 @@ void rendezvous() {
         kal_fs_remove(here, name, len);
     }
 
-    kal_channel none{};
+    kal_link none{};
     observe(kind::behaviour, connect_name(kMessages, here, name, len, &none) == kal_err_not_found,
-            "a channel connected at a name nothing listens at is kal_err_not_found");
+            "a message link connected at a name nothing listens at is kal_err_not_found");
 }
 
 }  // namespace
@@ -245,7 +241,7 @@ void rendezvous() {
 void run_messages() {
     heading("openkal.link: messages");
 #ifndef MCPP_FEATURE_LINK
-    unobserved(kind::behaviour, "openkal.channel", "the interface was not selected");
+    unobserved(kind::behaviour, "openkal.link", "the interface was not selected");
     return;
 #else
     kal_uintptr bytes = 0, handles_max = 0;

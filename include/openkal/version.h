@@ -97,7 +97,8 @@ kal_u64 kal_version(void);
 kal_u64 kal_interfaces(void);
 
 /* The properties of one interface this implementation provides, as that interface's positions
- * (`KAL_LINK_PROP_*', `KAL_TASK_PROP_*', ...); zero for an interface it does not provide. Here, so that
+ * (`KAL_LINK_PROP_*', `KAL_TASK_PROP_*', ...). `iface' is one KAL_IFACE_* position; zero for an
+ * interface not provided, one with no properties, or a word that is not one position. Here, so that
  * asking links nothing of the interface asked about. Version 0.27: replaces each interface's own
  * enquiry. The enquiries about one resource remain where the resource is (`kal_stream_props',
  * `kal_terminal_props', `kal_fs_props'). */

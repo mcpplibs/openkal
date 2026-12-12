@@ -23,12 +23,12 @@
 #define OPENKAL_RANDOM_H
 #include "types.h"
 
-/* Positions in kal_random_props.
+/* Positions in kal_props(KAL_IFACE_RANDOM).
  *
  * THERE IS NO `AVAILABLE` POSITION, AND ITS ABSENCE IS THE DESIGN. Whether
  * an environment has a source is answered by whether this interface is present
  * at all (clause 6.1), not by a word a program reads after linking. A backend
- * that defined `kal_random_props = 0` while providing no operation would let a
+ * that answered no properties while providing no operation would let a
  * program past the point the linker exists to stop it at. */
 #define KAL_RANDOM_PROP_BLOCKING ((kal_uintptr)1u << 0)
 #define KAL_RANDOM_PROP_HARDWARE ((kal_uintptr)1u << 1)

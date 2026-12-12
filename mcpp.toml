@@ -35,6 +35,8 @@ include_dirs = ["include"]
 # dependency for development is not resolved for a consumer.
 [dev-dependencies]
 mcpplibs.mtest = "0.8.5"
+# mtest reaches mcpplibs.os, and os the implementation: the converged 0.27 line of both until they are released.
+mcpplibs.os = { git = "https://github.com/mcpplibs/os.git", branch = "eco/converge" }
 
 # One program per file of tests/unit and tests/e2e. tests/cts is a package of
 # its own, run against an implementation (tools/run-conformance.sh), and

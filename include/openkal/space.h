@@ -33,7 +33,7 @@
 #include "types.h"
 #include "process.h"
 
-/* Positions in kal_space_props. */
+/* Positions in kal_props(KAL_IFACE_SPACE). */
 
 /* Whether the started context holds the handles the caller holds.
  *

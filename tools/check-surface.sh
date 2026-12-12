@@ -6,7 +6,7 @@
 # incomplete coverage, and it detects the one freedom an implementation retains
 # after the language has removed the others: the addition of names.
 #
-#   check-surface.sh [--complete] [--interfaces|--toml] <surface-list> <object>...
+#   check-surface.sh [--complete] [--interfaces|--toml] [--migration <table>] <surface-list> <object>...
 #
 # Without --complete, an absent name denotes an interface the implementation
 # does not provide, which clause 3 permits. With --complete, every name in the
@@ -27,6 +27,11 @@
 # derived from the thing it describes cannot disagree with it, and a package
 # that gains an interface cannot forget to say so.
 #
+# --migration NAMES THE REPLACEMENT. Given a version's machine-readable table
+# (docs/migration/<version>.toml), a name the specification no longer has is
+# reported with what replaced it, so an implementation still exporting a name
+# of the previous version is told what to export instead.
+#
 # A group exported in PART is a defect under --complete and is reported as
 # such; under --interfaces it is simply not listed, because an interface is
 # provided in whole or not at all (clause 3) and half of one is not a smaller
@@ -35,9 +40,11 @@ set -euo pipefail
 
 complete=0
 emit=''
+migration=''
 while :; do
     case "${1:-}" in
         --complete)   complete=1; shift ;;
+        --migration)  migration="${2:?--migration needs a table}"; shift 2 ;;
         --interfaces) emit=lines;  shift ;;
         --toml)       emit=toml;   shift ;;
         *) break ;;
@@ -102,7 +109,24 @@ while read -r name; do
     # twenty-seventh line of SURFACE.txt --- an early match is exactly the case
     # that leaves the most left to write.
     if ! grep -qxF -- "$name" <<< "$spec"; then
-        echo "exported name is not in the specification: $name" >&2
+        replaced=''
+        if [ -n "$migration" ]; then
+            # The entry whose `old' list holds the name, and its `new'. An entry spans
+            # the lines from one `[[' to the next.
+            replaced="$(awk -v want="\"$name\"" '
+                /^\[\[/ { if (hit && repl != "") { print repl; done = 1; exit } hit = 0; repl = ""; inold = 0 }
+                /^old[[:space:]]*=/ { inold = 1 }
+                /^(new|how|name)[[:space:]]*=/ { inold = 0 }
+                inold && index($0, want) { hit = 1 }
+                /^new[[:space:]]*=/ { repl = $0; sub(/^new[[:space:]]*=[[:space:]]*/, "", repl); gsub(/"/, "", repl) }
+                END { if (!done && hit && repl != "") print repl }
+            ' "$migration")"
+        fi
+        if [ -n "$replaced" ]; then
+            echo "exported name is not in the specification: $name (replaced by $replaced)" >&2
+        else
+            echo "exported name is not in the specification: $name" >&2
+        fi
         status=1
     fi
 done <<< "$found"

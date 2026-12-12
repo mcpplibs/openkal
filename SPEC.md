@@ -1,4 +1,4 @@
-# openkal Specification, version 0.26.3
+# openkal Specification, version 0.27.0
 
 ## 1. Scope
 
@@ -80,7 +80,7 @@ provides an interface in whole or not at all.
 | `openkal.task` | an execution context, and a suspension primitive | optional | ✓ | ✓ | ✓ |
 | `openkal.exec` | a region of the address space a program may execute | optional | ✓ | ✓ | ✓ |
 | `openkal.terminal` | an interactive stream's treatment of what is typed | optional | ✓ | ✓ | ✓ |
-| `openkal.net` | a connection, and a listener for connections | optional | ✓ | ✓ | ✓ |
+| `openkal.link` | a connection to another program --- bytes, messages, and handles beside them --- and a listener for connections | optional | ✓ | ✓ | ✓ |
 | `openkal.datagram` | a message with a boundary, sent without a connection | optional | ✓ | ✓ | ✓ |
 | `openkal.space` | an address space, and a context executing in one | optional | ✓ | ✓ | ✓ |
 | `openkal.timeout` | a bound upon operations that would otherwise wait | optional | ✓ | ✓ | ✓ |
@@ -89,13 +89,13 @@ provides an interface in whole or not at all.
 | `openkal.prof` | what a program states about its own work to a measurement | optional | ✓ | ✓ | ✓ |
 | `openkal.debug` | the name of an address in a program's own code | optional | ✓ | ✓ | ✓ |
 | `openkal.secret` | a secret the environment keeps for the user the program runs as | optional | ✓ | ✓ | ✓ |
-| `openkal.channel` | a pair of endpoints that carries messages of bytes and handles | optional | ✓ | ✓ | ✓ |
 | `openkal.event` | readiness of a set of resources | reserved | | | |
 
 Version 0.15 specifies the core and optional interfaces, version 0.18 adds
 `openkal.map` (clause 11, entry 40), and version 0.20 adds `openkal.region`,
 `openkal.prof` and `openkal.debug` (entries 44 and 45); versions 0.21 to 0.23 add no interface, and version 0.26.2 adds
-`openkal.secret` (entry 67), and version 0.26.3 adds `openkal.channel` (entry 70). The reserved row is not specified, and its
+`openkal.secret` (entry 67), version 0.26.3 adds `openkal.channel` (entry 70), and version 0.27 replaces
+`openkal.net` and `openkal.channel` with `openkal.link` (entry 72). The reserved row is not specified, and its
 name shall not be used for other purposes.
 
 The S, L and X columns state which boundaries an interface's declarations can
@@ -105,7 +105,7 @@ violate them, and only a declaration can.
 
 The five interfaces added in version 0.8 are optional in the sense clause 3
 defines, and their optionality is not a concession. An environment with no
-network is not deficient for providing neither `openkal.net` nor
+network is not deficient for providing neither `openkal.link` nor
 `openkal.datagram`; an environment with no memory management unit cannot
 provide `openkal.space` and is not deficient either. Clause 6.1 expresses each
 absence as the absence of a definition at the link, so a program that requires
@@ -214,7 +214,7 @@ undefined symbol.
 ### 3.4 Interfaces the specification declines to define
 
 Naming is not factored into a separate interface. An earlier draft replaced
-`openkal.fs` and `openkal.net` with a single interface mapping names to
+`openkal.fs` and `openkal.net` (since 0.27 `openkal.link`) with a single interface mapping names to
 resources, on the grounds that a file, a network connection and a serial port
 all yield a byte stream. That decomposition was withdrawn for three reasons.
 
@@ -597,11 +597,15 @@ are compared case-sensitively, whether a clock advances while the machine is
 suspended, what the granularity of a measurement is. A program adapts to a
 property rather than invoking it.
 
-Each interface that has properties declares a word named `kal_<interface>_props`
-and the positions within it. A position, once assigned, retains its meaning; a
-position that has not been assigned reads as zero, so that a program compiled
-against a later specification behaves correctly against an earlier
-implementation.
+Each interface that has properties declares the positions of a word, and one
+enquiry answers every such word: `kal_props`, given the interface's position in
+`kal_interfaces` (version 0.27; each interface declared an enquiry of its own,
+`kal_<interface>_props`, until then). It is in `openkal.version`, which every
+implementation provides, so asking about an interface links nothing of it, and
+it answers zero for an interface the implementation does not provide. A
+position, once assigned, retains its meaning; a position that has not been
+assigned reads as zero, so that a program compiled against a later
+specification behaves correctly against an earlier implementation.
 
 A position is therefore assigned the sense in which zero is the weaker claim.
 An implementation that has never heard of a position answers with zero, and
@@ -765,7 +769,7 @@ transfer may be separated by those of another, are unspecified.
 
 That permission concerns operations competing for one direction of a resource.
 A resource with two independent directions is not a resource with one:
-`openkal.net` states that a transfer waiting in one direction of a connection
+`openkal.link` states that a transfer waiting in one direction of a connection
 shall not delay a transfer in the other or a half-closure, and `openkal.datagram`
 states the same of sending and receiving (version 0.13). Without that statement
 an implementation that serialised every operation upon a socket conformed, and a
@@ -780,9 +784,20 @@ an implementation to introduce buffering it does not otherwise need.
 Handles obtained from the core interfaces are borrowed. They are not released,
 and no operation releases them.
 
-Handles obtained from `openkal.fs` and `openkal.process` are owned. Each of those
-interfaces provides the operation that releases one, and an implementation shall
-not treat a released handle as valid.
+Handles obtained from `openkal.fs`, `openkal.process`, `openkal.link`,
+`openkal.datagram` and `openkal.secret` are owned, and so is a stream obtained
+as an end of a pipe (`kal_process_pipe`) or received on a link. **One operation
+releases every owned handle**: `kal_close`, given a `struct kal_handle`, the
+handle's word together with its *kind* (`KAL_KIND_DIR`, `KAL_KIND_FILE`,
+`KAL_KIND_LINK`, ...; version 0.27). A kind is a value rather than a set of
+functions, so a release is one operation for every resource and a program that
+holds handles of several kinds --- as a receive returns them --- releases each
+by what it says it is. A borrowed stream is `KAL_KIND_STREAM` and an owned one
+`KAL_KIND_STREAM_OWNED`, because the two words cannot be told apart and only
+the second is released; `kal_close` of a borrowed stream, or of a kind this
+version does not assign, does nothing. An implementation shall not treat a
+released handle as valid, and a release never ends the resource: a program
+keeps running, a unit keeps its members.
 
 The recommended construction divides the handle word into an index and a
 generation, incrementing the generation upon release. The specification requires
@@ -825,6 +840,14 @@ on the far side of a boundary it is the boundary itself, and an implementation
 that acted upon an arbitrary word would let a caller name a resource it was
 never given. The division of a handle into an index and a generation, which
 clause 7.2 already recommends for release, satisfies this as well.
+
+**The stream of a resource.** A file and a stream-shaped link are read and
+written as streams, with `openkal.stream`'s operations and `openkal.timeout`'s
+bounds. `kal_stream_of` gives the stream of a handle (version 0.27): of a file or
+a link, borrowed from it and valid until it is released; of a stream, the stream
+itself. A message-shaped link's stream is for placing where a started program's
+stream goes (clause 7.22), not for reading and writing. Of any other kind it is a
+stream on which every operation is `kal_err_invalid`.
 
 ### 7.3 Allocation
 
@@ -957,7 +980,7 @@ from reasoning about what executes after the call.
 
 ### 7.10 Thread-local storage in a started context
 
-`openkal.task` reports, through `kal_task_props`, whether a context started by
+`openkal.task` reports, through `kal_props(KAL_IFACE_TASK)`, whether a context started by
 `kal_task_start` observes the thread-local storage of the toolchain that
 compiled the program.
 
@@ -1189,7 +1212,7 @@ An implementation claims `KAL_PROCESS_PROP_JOB_OBSERVE` only where it can make a
 reference: where the start of the system, the space and a program's birth can
 all be read. Where one cannot, it does not claim the property, and
 `kal_process_job_create` reports `kal_err_not_supported`; a caller learns it
-from `kal_process_props` before it starts anything (clause 6.1). Clause 11,
+from `kal_props(KAL_IFACE_PROCESS)` before it starts anything (clause 6.1). Clause 11,
 entry 65.
 
 ### 7.19 A started program that runs to its end first
@@ -1207,7 +1230,7 @@ An implementation claiming `KAL_PROCESS_PROP_RUNS_TO_END` returns from
 known: `kal_process_wait` answers it at once, the first time it
 is asked. Such an implementation does not claim `KAL_PROCESS_PROP_TERMINATE`,
 for there is no running program to request the end of, nor
-`KAL_PROCESS_PROP_CHANNEL`, for neither end of a channel could read what the
+`KAL_PROCESS_PROP_PIPE` (`KAL_PROCESS_PROP_CHANNEL` before 0.27), for neither end of a channel could read what the
 other writes while it runs; a stream passed to the started program is written
 by it and read by its starter afterwards, and a pipe's capacity bounds what
 passes that way.
@@ -1240,7 +1263,7 @@ Neither ever takes the foreground from a program that is running. The flag and
 the operation pass it on to a unit only where the caller's unit holds it; the
 operation takes it back only where the unit that holds it has no member left,
 that is, where the program it was given to has ended and the caller has released it
-(`kal_process_close`): an environment that keeps an ended program until it is
+(`kal_close`): an environment that keeps an ended program until it is
 collected counts it among its unit's members until then, and a caller that takes the
 foreground back while it holds the handle is refused on such an environment only. A
 program in the background
@@ -1280,50 +1303,108 @@ implementation so that a combination is not accepted on one system and refused o
 another (clause 6.4). Forming a new unit is allowed: the started program is its
 first member. Clause 11, entry 69.
 
-### 7.22 A channel that carries handles, and a unit that holds its members
+### 7.22 A link to another program, and a unit that holds its members
 
-An implementation providing `openkal.channel` conveys messages between the two
-endpoints of a pair. A message is its bytes and the handles sent with it, and it
-is received whole or not at all: where the receiver's room is too small for its
-bytes or its handles, the receive reports `kal_err_no_space` together with what
-the message needs, and the message stays in the channel. Messages are received
-in the order sent. A handle sent remains the sender's; the receiver obtains a
-handle of its own to the same resource. A stream, a directory, a file and a
-channel may be carried --- each a thing clause 7.13 lets a program be granted;
-a program and a unit may not, because conveying either would convey the right to
-end a program the receiver did not start (`kal_process_open_id`).
+An implementation providing `openkal.link` connects two programs, or two parts
+of one program, by a **link**. A link's **shape** is chosen when it is opened and
+does not change. The operations upon a link are the same for every shape ---
+sending (`kal_link_send`), receiving (`kal_link_receive`), ending one direction
+(`kal_link_shutdown`), releasing (`kal_close`) --- and what differs is what one
+send delivers:
 
-A channel reaches a started program without a new form of start, which clause
-11 entry 14 leaves no room for: one endpoint is placed where a stream goes
-(`kal_channel_stream` in a `kal_spawn_streams`), and the started program takes
-that stream as the channel it is (`kal_channel_adopt`). Every further grant to a
-running program --- the named grant clause 11 entry 18 describes --- is a
-message on such a channel, so the start itself does not grow.
+| shape | one send delivers | in the format | to a peer that is |
+| --- | --- | --- | --- |
+| `0` | bytes; the boundaries are the protocol's | the bytes as written | any program |
+| `KAL_LINK_HANDLES` | bytes, with handles beside them | the environment's own convention for handles beside bytes | a program speaking a protocol the environment's programs define |
+| `KAL_LINK_MESSAGE` | one message, received whole | openkal's own; an implementation may frame it | an openkal program |
+| `KAL_LINK_MESSAGE \| KAL_LINK_HANDLES` | one message, with handles | openkal's own | an openkal program |
 
-A channel also reaches a program that neither started the other nor was given an
-end by it: at a name in a directory (`kal_channel_listen_at`,
-`kal_channel_connect_at`), with the rules of clause 11 entry 27 for the name ---
-one component, created by the listener and refused with `kal_err_exists` where
-it is, left behind when the listener closes, `kal_err_not_found` where nothing
-listens, `KAL_FS_PROP_LOCAL_ENDPOINT` on the directory. A connector may send
-before it is accepted; what it sent is received once `kal_channel_accept` gives
-the other end. Reaching the name is the right to connect, so the directory is
-what is granted. Its shape follows the pair's (below): a listening local socket
-of the same kind where sockets carry descriptors; where messages travel on pipes,
-a pipe of the listener's own whose name it writes into a file at the name, so
-that reaching the directory is what lets a program open the pipe. Either way no
-handle crosses at the rendezvous, and a connection the listener never accepted
-ends when the listener closes or its program ends: the connector's end then
-reports `kal_err_closed`.
+The format follows from the shape and is not chosen apart: a stream is the
+protocol's own bytes, so any program may be at its other end; a message is
+openkal's, so both ends are openkal programs and an implementation conveys it as
+its environment best can.
 
-The natural shapes (clause 7.1): where local sockets carry descriptors, a pair of
-them that keeps message boundaries and the environment's own transfer of
-descriptors; where pipes carry messages and a handle is duplicated between
-processes, a message-mode pipe pair, the sender keeping a copy of each handle and
-naming itself, and the receiver duplicating the copies out of the sender --- not
-into the process the pipe reports at its other end, which is whoever opened that
-end, still after the end was handed to a started program. Neither keeps a table of
-its own.
+**Where a link reaches** is a `struct kal_place`: a name in a directory, or an
+endpoint (an address and a port). A pair (`kal_link_pair`) reaches nothing
+outside: both ends are the caller's. An endpoint reaches only the stream shape; a
+name reaches every shape the implementation provides, with the rules of clause
+11 entry 27 --- one component, created by the listener and refused with
+`kal_err_exists` where it is, left behind when the listener is released,
+`kal_err_not_found` where nothing listens, `KAL_FS_PROP_LOCAL_ENDPOINT` on the
+directory. Reaching the name is the right to connect, so the directory is what is
+granted. A link reached at a name has no address, and its endpoint is
+`kal_err_not_supported`.
+
+A message-shaped link also reaches a started program without a new form of
+start, which clause 11 entry 14 leaves no room for: one end is placed where a
+stream goes (`kal_stream_of` in a `kal_spawn_streams`), and the started program
+takes that stream as the link it is (`kal_link_adopt`). Every further grant to a
+running program --- the named grant clause 11 entry 18 describes --- is a message
+on such a link, so the start itself does not grow.
+
+**A message** is received whole or not at all: where the receiver's room is too
+small for its bytes or its handles, the receive reports `kal_err_no_space`
+together with what the message needs, and the message stays. Messages are
+received in the order sent. A connector may send before it is accepted; what it
+sent is received once `kal_link_accept` gives the other end. A connection the
+listener never accepted ends when the listener is released or its program ends,
+and the connector's end then reports `kal_err_closed`.
+
+**A handle carried** remains the sender's; the receiver obtains a handle of its
+own to the same resource, of the kind it was sent as --- except a stream, which
+the receiver owns and so receives as `KAL_KIND_STREAM_OWNED` (clause 6.7). A
+stream, a directory, a file and a link may be carried, each a thing clause 7.13
+lets a program be granted; a program and a unit may not, because conveying
+either would convey the right to end a program the receiver did not start
+(`kal_process_open_id`). A link is openkal's own and travels only in a message.
+
+On a stream with handles, the handles of one send travel with its first byte,
+all of them or none: a send that wrote nothing conveyed nothing, so a send with
+handles carries at least one byte. A handle is received no later than the byte
+it travelled with, so a protocol that reads a message and then the handles it
+names finds them. The environment conveys no kind, so a handle arrives as a file
+(`KAL_KIND_FILE`), which can be read, written, mapped and made a stream --- what a
+protocol does with a handle. A receive that offers room for no handle receives
+bytes alone, and a handle that arrives then is released; one that offers room
+for fewer than `kal_link_limits` reports is `kal_err_invalid` and reads nothing,
+because a receive cannot leave behind handles that travelled with the bytes it
+took.
+
+**What varies is a property** (clause 6.2), in `kal_props(KAL_IFACE_LINK)`:
+whether an endpoint can be reached (`KAL_LINK_PROP_ADDRESS`) and whether it may
+be IPv6 (`KAL_LINK_PROP_IPV6`), whether one direction may end alone
+(`KAL_LINK_PROP_HALFCLOSE`), and whether the stream with handles is provided
+(`KAL_LINK_PROP_STREAM_HANDLES`). Opening a shape or reaching a place the
+implementation does not provide is `kal_err_not_supported`. The message shapes
+carry at least 4096 bytes and 16 handles a message (`kal_link_limits`).
+
+**Why one interface, and why three** (clause 3.4). Every operation upon a link
+applies to every shape, and what differs is what one send delivers, which is a
+property of the shape and not another resource; so a stream to any program, a
+stream with handles and openkal's messages are one interface. A file and a
+datagram are not links: a file is positioned and a link is not, and a datagram
+has no connection, so a connect, an accept and a half-close can never apply to
+it. `openkal.fs`, `openkal.link` and `openkal.datagram` are three interfaces.
+Two words are kept apart for the same reason: a **pipe** (`kal_process_pipe`)
+is a pair of streams made to cross a start, an `openkal.process` resource with
+no shape and no handles; a **link** is this clause's.
+
+**The natural shapes** (clause 7.1). Where local sockets carry descriptors: a
+message shape is a pair of local sockets that keep message boundaries, with the
+environment's own transfer of descriptors; a stream is a stream socket, local or
+of a network; the stream with handles is that same stream socket with the
+descriptors beside its bytes; a name is a listening local socket of the same
+kind. Where pipes carry messages and a handle is duplicated between processes: a
+message shape is a message-mode pipe pair, the sender keeping a copy of each
+handle and naming itself, and the receiver duplicating the copies out of the
+sender --- not into the process the pipe reports at its other end, which is
+whoever opened that end, still after the end was handed to a started program; a
+name is a pipe of the listener's own whose name it writes into a file at the
+name, so that reaching the directory is what lets a program open the pipe; and
+there being no convention for handles beside a stream's bytes, the stream with
+handles is not provided. Either way the shape is the transport's own, so a link
+carries nothing beside it, no handle crosses at the rendezvous, and no table is
+kept.
 
 An implementation claiming `KAL_PROCESS_PROP_UNIT_HELD` guarantees that a
 program in a unit, and every program it starts, cannot leave the unit by an
@@ -1332,7 +1413,27 @@ was formed for --- an environment that runs programs on behalf of an agent, unde
 the reference of a declared unit --- relies on the attribution only where this is
 claimed, and otherwise obtains the guarantee from an environment that gives it.
 Where a unit is a process group that a member may leave, the property is not
-claimed. Clause 11, entry 70.
+claimed. Clause 11, entries 70 and 72.
+
+### 7.23 A file with no name
+
+An implementation providing `openkal.fs` opens a **file with no name** when
+asked with `KAL_OPEN_ANONYMOUS` (version 0.27): the directory and the name are
+not consulted and the name's length is zero --- a name given is
+`kal_err_invalid`. The file is created empty; no other program reaches it until a
+handle to it is carried (clause 7.22); and it ends with its last handle and its
+last mapped region. It is memory one program hands another: `kal_fs_truncate`
+gives it its length, and `kal_map_file` maps it shared, in every program that
+holds it, as one memory, which reads zero where nothing was written.
+
+Where the environment's object for such memory is reached by mapping only, a
+read and a write of the file and of its stream are `kal_err_not_supported`; where
+it fixes the memory's length once, a second `kal_fs_truncate` is
+`kal_err_not_supported`. A program that hands memory to another therefore gives
+it its length once and maps it; that is the use every environment serves. The
+natural shapes: a memory file (Linux); a shared memory object whose name is
+removed as soon as it is made (macOS); a section the paging file backs, made
+when its length is given (Windows). Clause 11, entry 72.
 
 ## 8. Evolution
 
@@ -1476,7 +1577,7 @@ The following are recorded so that they are not mistaken for oversights.
    specification. It is reached above the interface, from `openkal.task` and a
    bound upon each wait; clause 6.3 records the alternative that was weighed and
    the property of implementations that excluded it.
-5. **Name resolution.** `openkal.net` and `openkal.datagram` carry an address and
+5. **Name resolution.** `openkal.link` and `openkal.datagram` carry an address and
    a port. Turning a name into one is excluded by clause 3.4 and remains so: an
    implementation shall not be required to parse an unbounded set of name
    schemes.
@@ -1537,9 +1638,9 @@ The following are recorded so that they are not mistaken for oversights.
    "openkal will not have fork" would have buried that distinction, and this
    entry exists so that it is not written.
 9. **Transfer of a handle between address spaces.** **Settled in 0.26.3** for
-   programs by `openkal.channel` (clause 7.22, entry 70); what follows is the
+   programs by a link that carries handles (clause 7.22, entries 70 and 72); what follows is the
    question as it stood. `kal_space_start` conveys no
-   handle, and `kal_process_channel` conveys a stream only across a spawn. A
+   handle, and a pipe (`kal_process_pipe`) conveys a stream only across a spawn. A
    general mechanism for passing a handle to a context in another space is not
    defined by this version. It is the question `openkal.space` reaches first and
    is not peculiar to it.
@@ -1851,7 +1952,7 @@ The following are recorded so that they are not mistaken for oversights.
     `kal_err_no_memory`.** Clause 3.1 is why this is a supply: a stack is
     memory, and an environment that bounds its size bounds what is available,
     which is the outcome `kal_alloc` reports when it is exhausted. A position
-    in `kal_task_props` saying whether requests are honoured was considered
+    among the task properties saying whether requests are honoured was considered
     and not adopted: it would have admitted an operation that a provided
     interface answers with a refusal, which clause 6.1 treats as a defect, and
     there is no environment it would have described. An exact size was
@@ -1941,8 +2042,10 @@ The following are recorded so that they are not mistaken for oversights.
     word, and a request its starter arranged not to deliver stays undelivered.
     Two implementations restored the delivery of a request their starter had
     declined, which ended background programs that were meant to survive it.
-27. **A rendezvous at a name.** **Settled in 0.17.** `kal_net_listen_at` and
-    `kal_net_connect_at`, answered per directory by `KAL_FS_PROP_LOCAL_ENDPOINT`.
+27. **A rendezvous at a name.** **Settled in 0.17.** `kal_link_listen` and
+    `kal_link_connect` at a place that names a directory and a name
+    (`kal_net_listen_at` and `kal_net_connect_at` until 0.27), answered per
+    directory by `KAL_FS_PROP_LOCAL_ENDPOINT`.
     Two programs on one machine --- an editor and the server it starts, two
     instances of one program deciding which is the first --- met at an address
     on the loopback, which every program on the machine can reach, so each
@@ -1950,7 +2053,7 @@ The following are recorded so that they are not mistaken for oversights.
     a program that holds the directory, which is the confinement of clause 7.13
     applied to a connection. Every environment this specification targets binds
     such a connection to a name natively. It is admitted as two operations of
-    `openkal.net` rather than an interface of its own because the resources are
+    `openkal.net` (since 0.27 a place of `openkal.link`) rather than an interface of its own because the resources are
     the ones the interface already has --- a listener and a connection --- and
     only where they meet is new. Passing a handle across such a connection is
     not admitted, for the reason entry 9 gives.
@@ -2000,7 +2103,7 @@ The following are recorded so that they are not mistaken for oversights.
     and not the shape of an environment; one environment of the three obeys it
     only once asked, and the position is how a program asks.
 32. **The direction of a channel, and the form of an environment entry.**
-    **Stated in 0.17.** `kal_process_channel` named no direction and both
+    **Stated in 0.17.** `kal_process_pipe` (`kal_process_channel` until 0.27) named no direction and both
     implementations made `mine` the reading end; an environment entry with no
     `=` was refused by one implementation and passed on by another. Both are
     now stated in `process.h`, and the second is refused by all.
@@ -2039,7 +2142,7 @@ The following are recorded so that they are not mistaken for oversights.
     file was removable on two of them. The immediate form is native on every
     volume that records it, so it is a statement of what was already the
     common behaviour, and a volume without it is answered before the call.
-38. **Ending a read that waits.** **Stated in 0.17**, at `kal_net_shutdown`.
+38. **Ending a read that waits.** **Stated in 0.17**, at `kal_link_shutdown`.
     Ending the read direction of a connection ends a read waiting in it, with
     the end of input. Two environments did so and the third left the read
     pending, so a program that ended a connection from another context waited
@@ -2213,7 +2316,7 @@ The following are recorded so that they are not mistaken for oversights.
     position, which a library could otherwise supply only as a channel drained
     by the caller for as long as the program runs. It is a flag of the start
     and not a stream a program opens, because a stream would need a release of
-    its own beside `kal_process_channel_close`, and a program that reads or
+    its own beside a pipe's, and a program that reads or
     writes the device itself is served by its C library without the
     environment. It is a position and not required, because an environment
     that starts no programs has nothing to give it to.
@@ -2309,8 +2412,8 @@ The following are recorded so that they are not mistaken for oversights.
     not its processor time are what a phase of starting a program spends; one
     environment counts only the sum, which is stated.
 56. **A fault reported, and samples and touches taken, by the environment.**
-    **Specified in 0.23**, as `kal_debug_props` and
-    `KAL_DEBUG_PROP_FAULT_REPORT`, and `kal_prof_props`, `KAL_PROF_PROP_SAMPLES`,
+    **Specified in 0.23**, as the debug property
+    `KAL_DEBUG_PROP_FAULT_REPORT`, and the profiling property `KAL_PROF_PROP_SAMPLES`,
     `struct kal_prof_sample` and the three sampling operations, and
     `KAL_PROF_PROP_TOUCHES` and the three operations that record the order in
     which a program first executes the pages of a part of a region; an
@@ -2544,7 +2647,8 @@ The following are recorded so that they are not mistaken for oversights.
     the other.
 70. **A channel that carries handles, and a unit that holds its members.**
     **Specified in 0.26.3**, clause 7.22, as the optional interface
-    `openkal.channel` and `KAL_PROCESS_PROP_UNIT_HELD`; it settles entry 9.
+    `openkal.channel` (the message shapes of `openkal.link` since 0.27, entry
+    72) and `KAL_PROCESS_PROP_UNIT_HELD`; it settles entry 9.
     Three programs could not be written above the interface without the
     channel: a session that hands the terminal it made to a program that joins
     it, a machine that hands the buffer of its display to the window that shows
@@ -2555,8 +2659,8 @@ The following are recorded so that they are not mistaken for oversights.
     unit's reference may be relied upon to say whom a program runs for, which an
     environment that runs programs for agents needs before it chooses how to
     isolate them, and which one kind of environment gives and the other cannot.
-    The channel is also reached by a name (`kal_channel_listen_at`,
-    `kal_channel_accept`, `kal_channel_connect_at`): two of the three programs
+    The channel is also reached by a name (`kal_link_listen`, `kal_link_accept`
+    and `kal_link_connect` at a place): two of the three programs
     meet a party they did not start --- a program that joins a session already
     running, an image that asks the program it was started beside --- and a pair
     reaches only a program its maker starts. The rendezvous is entry 27's, for a
@@ -2577,6 +2681,33 @@ The following are recorded so that they are not mistaken for oversights.
     claim (clause 6.2), an implementation of 0.26.3 reports it clear and
     conforms unchanged, and a program that asks for it reads back whether it
     took effect.
+72. **One release, one enquiry of properties, one stream view, one
+    transport.** **Specified in 0.27**, clauses 6.2, 6.7, 7.2, 7.22 and 7.23.
+    Until 0.26 each interface added its own release, its own enquiry of
+    properties and its own stream view, and every means of reaching another
+    program was an interface of its own; a version that needed one more
+    appended operations, and the surface grew by what each change needed rather
+    than by what it meant. 0.27 makes the general verb general and the kind a
+    value: `kal_close` releases a handle of any kind (`struct kal_handle`, the
+    word and its kind), `kal_props` answers any interface's properties,
+    `kal_stream_of` gives any resource's stream, and `openkal.link` is one
+    transport whose shape --- a stream, a stream with handles, messages with or
+    without handles --- is chosen when it is opened. `openkal.net` and
+    `openkal.channel` are replaced by it; interface position 11 is
+    `openkal.link`, and position 20, `openkal.channel`'s in 0.26.3 and 0.26.4,
+    is not assigned again. Two additions were needed and are not appended
+    interfaces: memory to share is a file with no name (clause 7.23), and a
+    protocol another program defines carries handles on a stream
+    (`KAL_LINK_HANDLES`); without them a display's buffers and a system
+    service's descriptors could not cross between programs. Only what means the
+    same for every resource is merged (clause 3.4): files, links and datagrams
+    remain three interfaces, and a pipe remains `openkal.process`'s
+    (`kal_process_pipe`, `kal_process_channel` until 0.27, and
+    `KAL_PROCESS_PROP_PIPE`), because "channel" came to mean a link's message
+    shape. Nothing behaves differently: each replaced operation's meaning is the
+    replacement's for that kind. The names this version replaced, and what
+    replaced each, are `docs/migration/0.27.toml`; this text uses 0.27's names
+    throughout, in the records of earlier versions as well.
 
 ## 12. Images
 

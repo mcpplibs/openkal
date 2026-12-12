@@ -99,7 +99,7 @@ void run() {
     kal::datagram::close(receiver);
 
     // An endpoint of a length this implementation does not know is refused
-    // rather than read as one it does, for the same reason as in openkal.net.
+    // rather than read as one it does, for the same reason as in openkal.link.
     {
         kal_endpoint odd{};
         odd.addr_len = 7;

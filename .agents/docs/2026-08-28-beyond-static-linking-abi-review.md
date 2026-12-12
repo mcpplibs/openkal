@@ -1,5 +1,7 @@
 # openkal beyond static linking: an ABI review, and what each repository does about it
 
+> Written before openkal 0.27, which replaced some names used here; read them through `docs/migration/0.27.toml`. The current surface is `SPEC.md` and `docs/model.md`.
+
 **Date**: 2026-08-28
 **Scope**: openkal 0.8, its five implementations, and the two consumers on it
 **Status**: proposal for review. Nothing here is implemented.

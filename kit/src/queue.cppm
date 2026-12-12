@@ -1,4 +1,4 @@
-// openkal.kit.channel --- bytes carried from one context to another, inside one
+// openkal.kit.queue --- bytes carried from one context to another, inside one
 // address space.
 //
 // WHY THIS IS NOT AN INTERFACE OF THE SPECIFICATION. Every part of it is
@@ -7,7 +7,7 @@
 // facility that can be written in terms of the atoms is one the specification
 // declines to admit, and this module is where such a facility goes instead.
 //
-// It is deliberately NOT `kal_process_channel'. That interface carries a stream
+// It is deliberately NOT a pipe (`kal_process_pipe') or a link. A pipe carries a stream
 // across a spawn boundary and is a kernel facility because a child process
 // cannot be handed a pointer into its parent's memory. This one is within one
 // address space, needs nothing from the kernel but a place to sleep, and is
@@ -17,7 +17,7 @@ module;
 #include <openkal/task.h>
 #include <openkal/types.h>
 
-export module openkal.kit.channel;
+export module openkal.kit.queue;
 
 import openkal.types;
 
@@ -43,23 +43,23 @@ struct ring {
 
 export namespace kal::kit {
 
-// One end of a channel. Copying an end does not duplicate it: both copies name
+// One end of a queue. Copying an end does not duplicate it: both copies name
 // the same ring, and closing either closes it. The type is a handle, as
 // everything in openkal is.
-struct channel_end {
+struct queue_end {
     void* p;
     bool  is_reader;
 };
 
-struct channel_pair {
-    channel_end reader;
-    channel_end writer;
+struct queue_pair {
+    queue_end reader;
+    queue_end writer;
     bool        ok;
 };
 
-// Creates a channel. Both ends refer to one region; releasing is `close' on each
+// Creates a queue. Both ends refer to one region; releasing is `close' on each
 // end, and the region goes when the second one closes.
-inline channel_pair channel_open() {
+inline queue_pair queue_open() {
     using detail::ring;
     void* p = kal_alloc(sizeof(ring), alignof(ring));
     if (p == nullptr) return { {nullptr, true}, {nullptr, false}, false };
@@ -71,7 +71,7 @@ inline channel_pair channel_open() {
 
 // How many bytes are held. Reported for a caller deciding whether to write, and
 // not as a promise: another context may consume between the enquiry and the act.
-inline kal_uintptr channel_pending(channel_end e) {
+inline kal_uintptr queue_pending(queue_end e) {
     using detail::ring;
     if (e.p == nullptr) return 0;
     auto* r = static_cast<ring*>(e.p);
@@ -83,7 +83,7 @@ inline kal_uintptr channel_pending(channel_end e) {
 // Reports what it wrote. A short write occurs only when the far end closed, and
 // is distinguished from a complete one by the count rather than by an error,
 // because a caller that wrote half its buffer needs to know how much.
-inline kal_uintptr channel_write(channel_end e, const void* buf, kal_uintptr len) {
+inline kal_uintptr queue_write(queue_end e, const void* buf, kal_uintptr len) {
     using detail::ring;
     using detail::capacity;
     if (e.p == nullptr || e.is_reader) return 0;
@@ -122,10 +122,10 @@ inline kal_uintptr channel_write(channel_end e, const void* buf, kal_uintptr len
 
 // Reads, sleeping while the ring is empty.
 //
-// Zero with the channel still open cannot occur: this returns only when it has
+// Zero with the queue still open cannot occur: this returns only when it has
 // bytes or when the far end has closed, which is what makes zero mean end of
 // input as it does for kal_stream_read.
-inline kal_uintptr channel_read(channel_end e, void* buf, kal_uintptr len) {
+inline kal_uintptr queue_read(queue_end e, void* buf, kal_uintptr len) {
     using detail::ring;
     using detail::capacity;
     if (e.p == nullptr || !e.is_reader || len == 0) return 0;
@@ -165,7 +165,7 @@ inline kal_uintptr channel_read(channel_end e, void* buf, kal_uintptr len) {
 // waiting for room and a reader waiting for bytes must both learn that no more
 // is coming. Waking only the one this end moves is the deadlock this arrangement
 // invites.
-inline void channel_close(channel_end e) {
+inline void queue_close(queue_end e) {
     using detail::ring;
     if (e.p == nullptr) return;
     auto* r = static_cast<ring*>(e.p);
@@ -177,7 +177,7 @@ inline void channel_close(channel_end e) {
 
 // Releases the region. Called once, after both ends are closed; the pair is the
 // unit of ownership and neither end owns it alone.
-inline void channel_destroy(channel_pair& c) {
+inline void queue_destroy(queue_pair& c) {
     using detail::ring;
     if (c.reader.p == nullptr) return;
     kal_free(c.reader.p, sizeof(ring), alignof(ring));

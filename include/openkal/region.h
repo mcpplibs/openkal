@@ -39,7 +39,7 @@
  * been called upon it. */
 #define KAL_REGION_COMMIT ((kal_uintptr)1u << 0)
 
-/* Positions in kal_region_props --- a property of the implementation. */
+/* Positions in kal_props(KAL_IFACE_REGION) --- a property of the implementation. */
 
 /* The environment does not charge backing apart from reservation: a reserved
  * range may be used as soon as it is reserved, kal_region_commit makes no

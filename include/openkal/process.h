@@ -70,13 +70,13 @@ struct kal_preopen {
     kal_uintptr    len;
 };
 
-/* Positions in kal_process_props --- what an IMPLEMENTATION can do. What a
+/* Positions in kal_props(KAL_IFACE_PROCESS) --- what an IMPLEMENTATION can do. What a
  * CALLER asks for is the KAL_SPAWN_ word below, and the two are deliberately
  * separate: one describes the environment, the other one start. */
 #define KAL_PROCESS_PROP_TERMINATE      ((kal_uintptr)1u << 0)
 #define KAL_PROCESS_PROP_STREAM_PASSING ((kal_uintptr)1u << 1)
 #define KAL_PROCESS_PROP_EXIT_STATUS    ((kal_uintptr)1u << 2)
-#define KAL_PROCESS_PROP_CHANNEL        ((kal_uintptr)1u << 3)
+#define KAL_PROCESS_PROP_PIPE           ((kal_uintptr)1u << 3)
 /* A non-empty `grants' is answered here. */
 #define KAL_PROCESS_PROP_GRANT_DIR      ((kal_uintptr)1u << 4)
 /* KAL_SPAWN_BOUND_LIFETIME is answered here. Version 0.10. */
@@ -386,7 +386,7 @@ extern "C" {
  *
  * An implementation reports kal_err_not_supported, and starts nothing, when the
  * request names something it cannot do: a flag whose position it does not claim
- * in `kal_process_props', or a non-empty `grants' without
+ * in `kal_props(KAL_IFACE_PROCESS)', or a non-empty `grants' without
  * KAL_PROCESS_PROP_GRANT_DIR. STARTING THE PROGRAM WITHOUT THE THING ASKED FOR
  * IS NOT AN OPTION --- a caller that asked for a bound lifetime and got a program
  * without one has been given a program that outlives it, which is the failure the

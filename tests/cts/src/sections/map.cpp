@@ -179,6 +179,39 @@ void run() {
         }
     }
 
+    // 6. A FILE WITH NO NAME (0.27, clause 7.23): memory one program hands another. Created empty,
+    //    given a length, mapped shared twice; the two regions are one memory, which reads zero where
+    //    nothing was written and remains while a region does after its last handle is released.
+    {
+        const auto flags = kal::fs::open::anonymous | kal::fs::open::read | kal::fs::open::write;
+        kal_file f{};
+        const int oe = kal::fs::open_file(here(), nullptr, 0, flags, &f);
+        observe(kind::behaviour, oe == kal_ok, "a file with no name is opened");
+        if (oe == kal_ok) {
+            observe(kind::behaviour, kal_fs_truncate(f, A) == kal_ok, "a file with no name is given a length");
+            auto one = kal::map::file(f, 0, A, kal::map::write | kal::map::shared);
+            auto two = kal::map::file(f, 0, A, kal::map::shared);
+            observe(kind::behaviour, one.e == kal_ok && two.e == kal_ok, "it is mapped shared twice");
+            kal::fs::close(f);
+            if (one.e == kal_ok && two.e == kal_ok) {
+                auto* w = static_cast<unsigned char*>(one.region);
+                const auto* r = static_cast<const unsigned char*>(two.region);
+                bool zero = true;
+                for (kal_uintptr i = 0; i < A && zero; ++i) zero = r[i] == 0;
+                observe(kind::behaviour, zero, "a file with no name reads zero where nothing was written");
+                w[100] = 0x5a;
+                w[A - 1] = 0xa5;
+                observe(kind::behaviour, r[100] == 0x5a && r[A - 1] == 0xa5,
+                        "its two regions are one memory, after its last handle is released");
+            }
+            if (one.e == kal_ok) kal::map::release(one.region, A);
+            if (two.e == kal_ok) kal::map::release(two.region, A);
+        }
+        kal_file named{};
+        observe(kind::behaviour, kal::fs::open_file(here(), "x", 1, flags, &named) == kal_err_invalid,
+                "a file with no name given a name is kal_err_invalid");
+    }
+
     kal_fs_remove(here(), kName, sizeof kName - 1);
     kal_fs_remove(here(), "okc-conformance-map-short.tmp", sizeof "okc-conformance-map-short.tmp" - 1);
 #endif

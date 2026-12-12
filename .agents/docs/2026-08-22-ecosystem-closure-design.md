@@ -1,5 +1,7 @@
 # openkal 生态闭环设计方案:C++ 运行时、交叉构建与原生内核方向
 
+> Written before openkal 0.27, which replaced some names used here; read them through `docs/migration/0.27.toml`. The current surface is `SPEC.md` and `docs/model.md`.
+
 **状态**:设计,未实施。本文是一次完整讨论的沉淀,尚未有任何一条被执行。
 八项设计取舍已经过 review 并定案,记录在 §13。
 

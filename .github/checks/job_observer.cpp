@@ -1,5 +1,6 @@
 // Exercises the implemented C ABI, including a driver with a descendant.
 #include <openkal/process.h>
+#include <openkal/stream.h>
 #include <openkal/env.h>
 #include <cstdio>
 #include <cstring>
@@ -72,7 +73,7 @@ void send_line(kal_stream stream,const std::string& value) {
 int wait(kal_process child,bool success=true) {
     int status=0,environment=0;
     if(kal_process_wait(child,&status,&environment))throw std::runtime_error("actual_wait");
-    kal_process_close(child);
+    kal_close(kal_handle{KAL_KIND_PROCESS,(child).h});
     if(success && (status||environment))throw std::runtime_error("actual_child_exit_"+std::to_string(status));
     return environment ? 128+status : status;
 }
@@ -100,10 +101,10 @@ int helper(const std::string& mode,const fs::path& output,const kal_program_iden
     send_line(mode=="launcher"?kal_stderr():kal_stdout(),ref);
     if(read_line(kal_stdin())!="ACK")return 42;
     kal_stream read{},write{};
-    if(kal_process_channel(&read,&write))return 43;
+    if(kal_process_pipe(&read,&write))return 43;
     kal_spawn_streams streams{read,{}, {}};
     auto driver=start({"driver",output.string()},&job,&streams);
-    kal_process_channel_close(read);
+    kal_close(kal_handle{KAL_KIND_STREAM_OWNED,(read).h});
     kal_u32 retired=KAL_JOB_UNKNOWN;
     if(expired&&(kal_process_job_retire(job,ref.data(),ref.size(),expired,&retired)||retired!=KAL_JOB_UNKNOWN))return 54;
     auto wrong=continuation;++wrong.started_ns;
@@ -116,18 +117,18 @@ int helper(const std::string& mode,const fs::path& output,const kal_program_iden
         (void)read_line(kal_stdin());return 45;
     }
     if(kal_stream_write(write,"R",1)!=1)return 46;
-    kal_process_channel_close(write);wait(driver);
+    kal_close(kal_handle{KAL_KIND_STREAM_OWNED,(write).h});wait(driver);
     if(kal_process_job_retire(job,ref.data(),ref.size(),&continuation,&retired)||retired!=KAL_JOB_EMPTY)return 47;
     if(kal_process_job_retire(job,ref.data(),ref.size(),&continuation,&retired)||retired!=KAL_JOB_EMPTY)return 48;
-    send_line(kal_stdout(),"DONE");kal_process_job_close(job);return 0;
+    send_line(kal_stdout(),"DONE");kal_close(kal_handle{KAL_KIND_JOB,(job).h});return 0;
 }
 void exercise(const fs::path& root,const std::string& mode) {
     kal_stream input{},gate{},results{},output{};
-    if(kal_process_channel(&input,&gate)||kal_process_channel(&results,&output))throw std::runtime_error("actual_channels");
+    if(kal_process_pipe(&input,&gate)||kal_process_pipe(&results,&output))throw std::runtime_error("actual_channels");
     kal_spawn_streams streams{input,output,{}};
     auto child=start({mode=="retire-parent"?"launcher":"helper",mode,(root/(mode+".object")).string(),
         std::to_string(root_identity.id),std::to_string(root_identity.started_ns)},nullptr,&streams);
-    kal_process_channel_close(input);kal_process_channel_close(output);
+    kal_close(kal_handle{KAL_KIND_STREAM_OWNED,(input).h});kal_close(kal_handle{KAL_KIND_STREAM_OWNED,(output).h});
     const auto ref=read_line(results);kal_job observed{};
     if(mode=="retire-parent") {
         require(wait(child)==0,"original_caller_unit_ends_before_retirement");child.h=0;
@@ -137,30 +138,30 @@ void exercise(const fs::path& root,const std::string& mode) {
     auto bad=ref;bad[0]='?';require(state(observed,bad)!=KAL_JOB_EMPTY,"malformed_reference_never_grants_quiet");
     if(mode=="before") {
         require(kal_process_terminate(child)==kal_ok,"controller_ended_before_ack");
-        kal_process_channel_close(gate);(void)wait(child,false);
+        kal_close(kal_handle{KAL_KIND_STREAM_OWNED,(gate).h});(void)wait(child,false);
         require(!fs::exists(root/(mode+".object")),"no_writer_before_ack");
     } else {
         send_line(gate,"ACK");
         if(mode=="kill") {
             require(read_line(results)=="BUSY","retirement_detects_external_driver");
             require(kal_process_terminate(child)==kal_ok,"controller_ended_with_descendant");
-            kal_process_channel_close(gate);(void)wait(child,false);
+            kal_close(kal_handle{KAL_KIND_STREAM_OWNED,(gate).h});(void)wait(child,false);
         } else {
             require(read_line(results)=="DONE","external_members_quiet_before_completion");
-            kal_process_channel_close(gate);if(child.h)wait(child);
+            kal_close(kal_handle{KAL_KIND_STREAM_OWNED,(gate).h});if(child.h)wait(child);
         }
     }
     await_empty(observed,ref);
     require(mode=="before"||fs::exists(root/(mode+".object")),"all_admitted_writer_outputs_observed");
     require(state(observed,ref)==KAL_JOB_EMPTY,"held_original_unit_positively_empty");
-    kal_process_job_close(observed);kal_process_channel_close(results);
+    kal_close(kal_handle{KAL_KIND_JOB,(observed).h});kal_close(kal_handle{KAL_KIND_STREAM_OWNED,(results).h});
     kal_job recovered{};const int opened=kal_process_job_open(ref.data(),ref.size(),&recovered);
 #ifdef _WIN32
     require(opened!=kal_ok,"lost_windows_native_reference_is_not_recreated");
 #else
     require(opened==kal_ok&&state(recovered,ref)==KAL_JOB_EMPTY,"expired_native_group_is_positively_empty");
 #endif
-    if(opened==kal_ok)kal_process_job_close(recovered);
+    if(opened==kal_ok)kal_close(kal_handle{KAL_KIND_JOB,(recovered).h});
 }
 int main(int argc,char** argv) {
     try {
@@ -179,20 +180,20 @@ int main(int argc,char** argv) {
         }
         if(argc>5&&std::string(argv[1])=="launcher") {
             kal_job caller{};if(kal_process_job_enter(&caller))return 52;
-            kal_stream report{},published{};if(kal_process_channel(&report,&published))return 53;
+            kal_stream report{},published{};if(kal_process_pipe(&report,&published))return 53;
             kal_spawn_streams child_streams{{},{},published};
             kal_process self{};kal_program_info own{};own.self_size=sizeof own;
             if(kal_process_self(&self)||kal_process_info(self,KAL_PINFO_ID|KAL_PINFO_STARTED,&own))return 55;
             (void)start({"helper","launcher",argv[3],argv[4],argv[5],std::to_string(own.id),std::to_string(own.started_ns)},nullptr,&child_streams);
-            kal_process_channel_close(published);
+            kal_close(kal_handle{KAL_KIND_STREAM_OWNED,(published).h});
             send_line(kal_stdout(),read_line(report));
-            kal_process_channel_close(report);return 0;
+            kal_close(kal_handle{KAL_KIND_STREAM_OWNED,(report).h});return 0;
         }
         kal_process self{};kal_program_info who{};who.self_size=sizeof who;
         require(kal_process_self(&self)==kal_ok
             &&kal_process_info(self,KAL_PINFO_ID|KAL_PINFO_STARTED,&who)==kal_ok
             &&(who.present&(KAL_PINFO_ID|KAL_PINFO_STARTED))==(KAL_PINFO_ID|KAL_PINFO_STARTED),"full_owner_identity_observed");
-        root_identity={who.id,who.started_ns};kal_process_close(self);
+        root_identity={who.id,who.started_ns};kal_close(kal_handle{KAL_KIND_PROCESS,(self).h});
 #ifdef __linux__
         require(prctl(PR_SET_CHILD_SUBREAPER,1)==0,"native_harness_reaps_fault_orphans");
 #endif

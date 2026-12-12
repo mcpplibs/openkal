@@ -57,7 +57,7 @@ void run() {
     observe(kind::abi, (kal_props(kal::macros::KAL_IFACE_DEBUG_M) & ~kal_uintptr{1}) == 0,
             "the capability word contains no position the specification has not assigned");
 #if defined(MCPP_FEATURE_PROCESS) && defined(MCPP_FEATURE_ENV) && defined(MCPP_FEATURE_FS)
-    if ((kal_props(kal::macros::KAL_IFACE_DEBUG_M) & kal_uintptr{1}) != 0 && kal::process::has(kal::process::channel)) {
+    if ((kal_props(kal::macros::KAL_IFACE_DEBUG_M) & kal_uintptr{1}) != 0 && kal::process::has(kal::process::pipes)) {
         kal_stream mine{}, theirs{};
         if (kal_process_pipe(&mine, &theirs) == kal_ok) {
             const kal_spawn_streams streams{ {0}, {0}, theirs };

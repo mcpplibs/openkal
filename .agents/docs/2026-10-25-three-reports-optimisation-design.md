@@ -1,5 +1,7 @@
 # 三份报告的综合方案：枚举的释放、线程栈的大小、输入的改写
 
+> Written before openkal 0.27, which replaced some names used here; read them through `docs/migration/0.27.toml`. The current surface is `SPEC.md` and `docs/model.md`.
+
 第二版，2026-10-25。状态：**实施所依据的方案**。第一版的结论经实测修正三处（§4），
 本版取代第一版。规范对照基于 `SPEC.md` 0.15，结果为 0.16。
 

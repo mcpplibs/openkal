@@ -27,7 +27,7 @@ repo        = "https://github.com/mcpplibs/openkal"
 # This package deliberately is not one: it is C++ modules in `namespace kal::kit`
 # and it exports no name beginning with `kal_`. Measured on its objects --- the
 # defined names are C++ mangled module initialisers such as
-# `_ZGIW7openkalW3kitW7channel`, and the operations themselves are inline and
+# `_ZGIW7openkalW3kitW5queue`, and the operations themselves are inline and
 # emitted into consumers rather than exported at all. So
 # `tools/check-surface.sh --complete` does not read a program linking this
 # package as an implementation that has added names: the rule it enforces is
@@ -101,6 +101,8 @@ openkal = "0.26.0"
 # reports each observation as a case.
 [dev-dependencies]
 mcpplibs.mtest = "0.8.5"
+# mtest reaches mcpplibs.os: its converged 0.27 line until it is released.
+mcpplibs.os = { git = "https://github.com/mcpplibs/os.git", branch = "eco/converge" }
 
 [target.'cfg(os = "linux")'.dev-dependencies]
 openkal-linux = { version = "0.26.0" }

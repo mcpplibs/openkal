@@ -8,7 +8,7 @@ import mcpplibs.mtest;
 import openkal.types;
 import openkal.task;
 import openkal.kit.endpoint;
-import openkal.kit.channel;
+import openkal.kit.queue;
 
 using namespace mcpplibs::mtest;
 
@@ -103,9 +103,9 @@ void endpoint_section() {
     }
 }
 
-// The channel, exercised across two contexts, which is the only way to observe
+// The queue, exercised across two contexts, which is the only way to observe
 // that a reader sleeps rather than spins and that a writer wakes it.
-kal::kit::channel_end g_writer{};
+kal::kit::queue_end g_writer{};
 constexpr kal_uintptr kPayload = 100000;   // far larger than the ring
 
 void producer(void*) {
@@ -115,18 +115,18 @@ void producer(void*) {
     while (sent < kPayload) {
         kal_uintptr n = kPayload - sent;
         if (n > sizeof block) n = sizeof block;
-        const kal_uintptr put = kal::kit::channel_write(g_writer, block, n);
+        const kal_uintptr put = kal::kit::queue_write(g_writer, block, n);
         if (put == 0) break;
         sent += put;
     }
-    kal::kit::channel_close(g_writer);
+    kal::kit::queue_close(g_writer);
 }
 
-void channel_section() {
+void queue_section() {
     using namespace kal::kit;
 
-    auto c = channel_open();
-    check(c.ok, "a channel is created");
+    auto c = queue_open();
+    check(c.ok, "a queue is created");
     if (!c.ok) return;
 
     g_writer = c.writer;
@@ -134,7 +134,7 @@ void channel_section() {
     kal_task t{};
     const int rc = kal_task_start(&producer, nullptr, &t);
     check(rc == kal_ok, "a second context starts to write into it");
-    if (rc != kal_ok) { channel_destroy(c); return; }
+    if (rc != kal_ok) { queue_destroy(c); return; }
 
     // MORE THAN THE RING HOLDS, WHICH IS THE POINT. A payload that fitted would
     // never make the writer wait, and the sleeping and waking this module exists
@@ -143,7 +143,7 @@ void channel_section() {
     kal_uintptr got = 0;
     bool all_a5 = true;
     for (;;) {
-        const kal_uintptr n = channel_read(c.reader, buf, sizeof buf);
+        const kal_uintptr n = queue_read(c.reader, buf, sizeof buf);
         if (n == 0) break;                 // the writer closed
         for (kal_uintptr i = 0; i < n; ++i)
             if (buf[i] != 0xA5) all_a5 = false;
@@ -155,14 +155,14 @@ void channel_section() {
     check(all_a5, "the bytes read are the bytes written");
 
     // A read after the close reports end of input rather than waiting.
-    const kal_uintptr after = channel_read(c.reader, buf, sizeof buf);
+    const kal_uintptr after = queue_read(c.reader, buf, sizeof buf);
     check(after == 0, "a read after the far end closed reports end of input");
 
-    channel_close(c.reader);
-    channel_destroy(c);
+    queue_close(c.reader);
+    queue_destroy(c);
 }
 
 }  // namespace
 
 UTest endpoints{"endpoint", [] { endpoint_section(); }};
-UTest channels{"channel", [] { channel_section(); }};
+UTest queues{"queue", [] { queue_section(); }};

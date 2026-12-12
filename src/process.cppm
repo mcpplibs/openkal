@@ -80,7 +80,7 @@ using props = kal::props<props_tag>;
 inline constexpr props terminate     {KAL_PROCESS_PROP_TERMINATE};
 inline constexpr props stream_passing{KAL_PROCESS_PROP_STREAM_PASSING};
 inline constexpr props exit_status   {KAL_PROCESS_PROP_EXIT_STATUS};
-inline constexpr props channel       {KAL_PROCESS_PROP_CHANNEL};
+inline constexpr props pipes         {KAL_PROCESS_PROP_PIPE};
 inline constexpr props grant_dir     {KAL_PROCESS_PROP_GRANT_DIR};
 inline constexpr props bound_lifetime{KAL_PROCESS_PROP_BOUND_LIFETIME};
 inline constexpr props job           {KAL_PROCESS_PROP_JOB};

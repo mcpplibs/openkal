@@ -1,4 +1,5 @@
 #include <openkal/process.h>
+#include <openkal/stream.h>
 #include <cstdio>
 #include <cstdlib>
 #include <string>
@@ -6,7 +7,7 @@ int main(int argc,char** argv) {
   if(argc==3&&std::string(argv[1])=="identity") {
     kal_process p{};kal_program_info i{};i.self_size=sizeof i;
     if(kal_process_open_id(std::stoull(argv[2]),&p)||kal_process_info(p,KAL_PINFO_ID|KAL_PINFO_STARTED,&i)||!i.started_ns)return 2;
-    std::printf("%llu %llu\n",(unsigned long long)i.id,(unsigned long long)i.started_ns);kal_process_close(p);return 0;
+    std::printf("%llu %llu\n",(unsigned long long)i.id,(unsigned long long)i.started_ns);kal_close(kal_handle{KAL_KIND_PROCESS,(p).h});return 0;
   }
   if(argc!=3)return 3;
   kal_program_identity anchor{std::stoull(argv[1]),std::stoull(argv[2])};
@@ -19,5 +20,5 @@ int main(int argc,char** argv) {
     const auto ended=kal_process_job_terminate(job);
     std::printf("OLD_UNIT_END %d\n",ended);std::fflush(stdout);
   }
-  kal_process_job_close(job);return 0;
+  kal_close(kal_handle{KAL_KIND_JOB,(job).h});return 0;
 }

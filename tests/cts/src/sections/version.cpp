@@ -57,7 +57,7 @@ void run() {
 #ifdef MCPP_FEATURE_FS
     if (!kal::provides(kal::iface::fs)) agrees = false;
 #endif
-#ifdef MCPP_FEATURE_NET
+#ifdef MCPP_FEATURE_LINK
     if (!kal::provides(kal::iface::link)) agrees = false;
 #endif
 #ifdef MCPP_FEATURE_SPACE
@@ -108,12 +108,11 @@ void run() {
                 {"openkal.time", kal::iface::time.bits},       {"openkal.random", kal::iface::random.bits},
                 {"openkal.fs", kal::iface::fs.bits},           {"openkal.process", kal::iface::process.bits},
                 {"openkal.task", kal::iface::task.bits},       {"openkal.exec", kal::iface::exec.bits},
-                {"openkal.terminal", kal::iface::terminal.bits}, {"openkal.net", kal::iface::link.bits},
+                {"openkal.terminal", kal::iface::terminal.bits}, {"openkal.link", kal::iface::link.bits},
                 {"openkal.datagram", kal::iface::datagram.bits}, {"openkal.space", kal::iface::space.bits},
                 {"openkal.timeout", kal::iface::timeout.bits}, {"openkal.map", kal::iface::map.bits},
                 {"openkal.region", kal::iface::region.bits},   {"openkal.prof", kal::iface::prof.bits},
                 {"openkal.debug", kal::iface::debug.bits},     {"openkal.secret", kal::iface::secret.bits},
-                {"openkal.channel", kal::iface::link.bits},
             };
             kal_u64 stated = 0;
             bool known = true;
@@ -141,6 +140,15 @@ void run() {
         }
     }
 #endif
+
+    // ONE QUESTION FOR EVERY INTERFACE'S PROPERTIES (0.27). kal_props answers for the interface a
+    // position names; a position this version does not assign, or an interface not provided, has none.
+    observe(kind::behaviour, kal_props(kal_u64{1} << 63) == 0 && kal_props(0) == 0,
+            "kal_props of a position no interface holds is zero");
+    bool none_absent = true;
+    for (kal_u64 bit = 1; bit != 0; bit <<= 1)
+        if ((present & bit) == 0 && kal_props(bit) != 0) none_absent = false;
+    observe(kind::behaviour, none_absent, "an interface not provided has no properties");
 
     if (performs(kind::abi)) {
         observe(kind::abi, kal_version() == v && kal_interfaces() == present,

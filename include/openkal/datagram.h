@@ -1,11 +1,12 @@
 /* openkal.datagram --- messages with boundaries, sent without a connection.
  *
- * A SEPARATE INTERFACE FROM `openkal.net', for the reason clause 6.4 gives: a
+ * A SEPARATE INTERFACE FROM `openkal.link', for the reason clause 6.4 gives: a
  * datagram and a connection are two resources, and an operation that some
- * resources of an interface can never satisfy does not belong in it. A message
- * boundary is not a property a byte stream has; ordering is not a property a
- * datagram has. Merging them would produce exactly the interface this
- * specification's decomposition exists to avoid.
+ * resources of an interface can never satisfy does not belong in it. A datagram
+ * has no connection, so a connect, an accept and a half-close can never apply to
+ * it; ordering and delivery are not properties it has, as they are of every
+ * shape of a link. Merging them would produce exactly the interface this
+ * specification's decomposition exists to avoid (clause 7.22).
  *
  * AND IT IS THE EASIER HALF TO PROVIDE. A board that carries an IP stack
  * reaches datagrams in a few hundred lines and connections in a few thousand,
@@ -25,7 +26,7 @@
  * interface. The handle is its own type so that the mistake cannot be made. */
 struct kal_datagram { kal_uintptr h; };
 
-/* Positions in kal_datagram_props. */
+/* Positions in kal_props(KAL_IFACE_DATAGRAM). */
 #define KAL_DGRAM_PROP_IPV6      ((kal_uintptr)1u << 0)
 #define KAL_DGRAM_PROP_BROADCAST ((kal_uintptr)1u << 1)
 

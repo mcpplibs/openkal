@@ -5,11 +5,15 @@ consumers has a migration note in [`migration/`](migration/).
 
 ## Version 0.27.0
 
-The surface converges: one release (`kal_close`), one interface-properties enquiry (`kal_props`), one
-stream view (`kal_stream_of`), one transport (`openkal.link`, replacing `openkal.net`,
-`openkal.channel` and `kal_process_channel`; `openkal.datagram` stays its own) and a file with no name
-(`KAL_OPEN_ANONYMOUS`). The names it replaces are removed. See [`migration/0.27.md`](migration/0.27.md)
-and the design `.agents/docs/2026-12-13-openkal-0.27-convergence-design.md`.
+The surface converges (entry 72): one release (`kal_close`, over `struct kal_handle` and its kind),
+one interface-properties enquiry (`kal_props`), one stream view (`kal_stream_of`), one transport
+(`openkal.link`, its shape chosen when opened, replacing `openkal.net` and `openkal.channel`), and a
+file with no name (`KAL_OPEN_ANONYMOUS`, clause 7.23). `openkal.datagram` stays its own interface;
+`kal_process_channel` is renamed `kal_process_pipe` (and `KAL_PROCESS_PROP_CHANNEL`
+`KAL_PROCESS_PROP_PIPE`), because "channel" came to mean a link's message shape. A stream received on
+a link is `KAL_KIND_STREAM_OWNED`. 43 names are removed and 14 added (175 to 146). See
+[`model.md`](model.md), [`migration/0.27.md`](migration/0.27.md) and the design
+`.agents/docs/2026-12-13-openkal-0.27-convergence-design.md`.
 
 ## Version 0.26.4
 A mode position of the stream a program writes, `KAL_TERM_PASS_OUTPUT`: set, what is

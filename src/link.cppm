@@ -96,6 +96,24 @@ inline link_result adopt(kal_stream st, shape s) {
 }
 inline int shutdown(link l, shut d) { return kal_link_shutdown(l, static_cast<int>(d)); }
 
+// Where an end is: a listener's own endpoint (the port it was given), a link's own or its peer's.
+struct endpoint_result { kal_endpoint ep; int e; };
+inline endpoint_result local(listener l) {
+    endpoint_result r{};
+    r.e = kal_link_endpoint(kal_handle{KAL_KIND_LISTENER, l.h}, KAL_LINK_LOCAL, &r.ep);
+    return r;
+}
+inline endpoint_result local(link l) {
+    endpoint_result r{};
+    r.e = kal_link_endpoint(kal_handle{KAL_KIND_LINK, l.h}, KAL_LINK_LOCAL, &r.ep);
+    return r;
+}
+inline endpoint_result peer(link l) {
+    endpoint_result r{};
+    r.e = kal_link_endpoint(kal_handle{KAL_KIND_LINK, l.h}, KAL_LINK_PEER, &r.ep);
+    return r;
+}
+
 inline void close(link l)     { kal_close(kal_handle{KAL_KIND_LINK, l.h}); }
 inline void close(listener l) { kal_close(kal_handle{KAL_KIND_LISTENER, l.h}); }
 inline kal_stream stream_of(link l) { return kal_stream_of(kal_handle{KAL_KIND_LINK, l.h}); }

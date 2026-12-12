@@ -63,14 +63,13 @@ Measured:
 $ mcpp build --target wasm32-emscripten
 wasm-ld: error: obj/main.o: undefined symbol: kal_process_spawn
 wasm-ld: error: obj/main.o: undefined symbol: kal_process_wait
-wasm-ld: error: obj/main.o: undefined symbol: kal_process_close
 wasm-ld: error: obj/main.o: undefined symbol: kal_task_start
 wasm-ld: error: obj/main.o: undefined symbol: kal_task_join
 wasm-ld: error: obj/main.o: undefined symbol: kal_task_wait
 wasm-ld: error: obj/main.o: undefined symbol: kal_task_wake
 ```
 
-Seven names, each one the program used and the platform does not have. That is
+Six names, each one the program used and the platform does not have. That is
 clause 6.2's second time and it is the mechanism rather than a defect: the
 dependency RESOLVED, the compile succeeded, and the report arrived at the
 earliest moment the information existed. An implementation that had provided

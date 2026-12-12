@@ -1,10 +1,10 @@
 // openkal.datagram --- messages with boundaries, sent without a connection.
 //
-// A separate interface from openkal.net, for the reason clause 6.4 gives: a
+// A separate interface from openkal.link, for the reason clause 6.4 gives: a
 // datagram and a connection are two resources, and an operation that some
-// resources of an interface can never satisfy does not belong in it. A message
-// boundary is not a property a byte stream has; ordering is not a property a
-// datagram has.
+// resources of an interface can never satisfy does not belong in it. A datagram
+// has no connection, so a connect, an accept and a half-close never apply to it;
+// ordering and delivery are not properties it has.
 //
 // And it is the easier half to provide. A board that carries an IP stack
 // reaches datagrams in a few hundred lines and connections in a few thousand,

@@ -39,6 +39,7 @@ int         okabi_under_fs_info(struct kal_dir, const char*, kal_uintptr,
                                 kal_uintptr, kal_u32, struct kal_node_info*);
 int         okabi_under_fs_file_info(struct kal_file, kal_u32,
                                      struct kal_node_info*);
+kal_uintptr okabi_under_props(kal_u64 iface);
 }
 
 extern "C" {
@@ -56,11 +57,12 @@ kal_u64 kal_interfaces(void) {
     return KAL_IFACE_ABORT    | KAL_IFACE_STREAM   | KAL_IFACE_MEMORY
          | KAL_IFACE_ENV      | KAL_IFACE_TIME     | KAL_IFACE_RANDOM
          | KAL_IFACE_FS       | KAL_IFACE_PROCESS  | KAL_IFACE_TASK
-         | KAL_IFACE_TERMINAL | KAL_IFACE_NET      | KAL_IFACE_DATAGRAM
+         | KAL_IFACE_TERMINAL | KAL_IFACE_LINK     | KAL_IFACE_DATAGRAM
          | KAL_IFACE_TIMEOUT;
 }
 
-kal_uintptr kal_exec_props(void) { return 0; }
+// No property of openkal.exec, and every other interface's as the first implementation answers.
+kal_uintptr kal_props(kal_u64 iface) { return iface == KAL_IFACE_EXEC ? 0 : okabi_under_props(iface); }
 
 // An implementation that cannot distinguish one node from another. It leaves the
 // position clear, which is what tells a caller it does not know --- as against

@@ -1,5 +1,7 @@
 # openkal 生态 issue 定性 + mcpp-index 的 openkal 兼容测试与适配方案
 
+> Written before openkal 0.27, which replaced some names used here; read them through `docs/migration/0.27.toml`. The current surface is `SPEC.md` and `docs/model.md`.
+
 - 日期：2026-09-17
 - 范围：openkal #23 #24 #28 #31 #32；mcpp-index（231 个描述文件）
 - 依据版本：openkal SPEC 0.12，openkal-linux 0.12.0（本地 `c445cba`），openkal-windows 0.7.0（本地 `b7de5e2`），openkal-musl README（本地 0.13.1），mcpp-index `0544619`
