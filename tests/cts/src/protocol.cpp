@@ -216,7 +216,7 @@ bool begin() {
     if (!open_by_name(value, static_cast<kal_uintptr>(r),
                       (kal::fs::open::write | kal::fs::open::create | kal::fs::open::append).bits, &f))
         return false;
-    g_report = kal_fs_stream(f);
+    g_report = kal::fs::stream_of(f);
     g_active = true;
 #ifdef MCPP_FEATURE_TIME
     g_start = kal_time_monotonic();
@@ -229,7 +229,7 @@ bool begin() {
         kal_file sf{};
         if (open_by_name(value, static_cast<kal_uintptr>(s), kal::fs::open::read.bits, &sf)) {
             g_selecting = true;
-            const kal_stream in = kal_fs_stream(sf);
+            const kal_stream in = kal::fs::stream_of(sf);
             for (;;) {
                 const kal_intptr got = kal_stream_read(in, g_select + g_select_len,
                                                        sizeof g_select - 1 - g_select_len);
@@ -237,7 +237,7 @@ bool begin() {
                 g_select_len += static_cast<kal_uintptr>(got);
                 if (g_select_len + 1 >= sizeof g_select) break;
             }
-            kal_fs_close_file(sf);
+            kal::fs::close(sf);
         }
     }
 

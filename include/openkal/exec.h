@@ -262,8 +262,6 @@ void kal_exec_free(void* p, kal_uintptr size);
 /* KAL_EXEC_MAP_BTI is enforced. Version 0.23. */
 #define KAL_EXEC_PROP_BTI ((kal_uintptr)1u << 5)
 
-kal_uintptr kal_exec_props(void);
-
 #ifdef __cplusplus
 }
 #endif

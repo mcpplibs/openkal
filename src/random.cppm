@@ -18,20 +18,21 @@
 // names, and a program that asks fails to LINK rather than receiving zeros at
 // run time.
 module;
+#include <openkal/version.h>
 #include <openkal/random.h>
 
 export module openkal.random;
+import openkal.version;   // kal_props (0.27)
 export import openkal.types;
 
 export using ::kal_random_fill;
-export using ::kal_random_props;
 
 export namespace kal::random {
 
 struct props_tag;
 using props = kal::props<props_tag>;
 
-// Positions in kal_random_props. A position, once assigned, retains its
+// Positions in kal_props(KAL_IFACE_RANDOM). A position, once assigned, retains its
 // meaning; an unassigned position reads as zero, so that a program compiled
 // against a later specification behaves correctly against an earlier
 // implementation.
@@ -47,7 +48,7 @@ inline int fill(void* out, kal_uintptr len) {
     return kal_random_fill(out, len);
 }
 
-inline props properties() { return props{kal_random_props()}; }
+inline props properties() { return props{kal_props(KAL_IFACE_RANDOM)}; }
 inline bool  has(props p) { return properties().has(p); }
 
 }

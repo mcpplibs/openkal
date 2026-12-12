@@ -1,4 +1,4 @@
-# The C surface of openkal 0.26.3, one name per line.
+# The C surface of openkal 0.27.0, one name per line.
 #
 # This file is normative and is the single source consulted by clause 9. A
 # conforming implementation exports the names of the interfaces it provides
@@ -18,15 +18,18 @@
 # these headings, and a group spelled differently produced two names with no
 # import and a diagnostic that named the names rather than the heading.
 kal_interfaces
+kal_props
 kal_version
 # openkal.abort
 kal_abort
 kal_exit
 # openkal.stream
+kal_close
 kal_stderr
 kal_stdin
 kal_stdout
 kal_stream_flush
+kal_stream_of
 kal_stream_props
 kal_stream_read
 kal_stream_write
@@ -48,16 +51,12 @@ kal_env_var_count
 # openkal.time
 kal_time_monotonic
 kal_time_monotonic_granularity
-kal_time_props
 kal_time_sleep
 kal_time_wall
 # openkal.random
 kal_random_fill
-kal_random_props
 # openkal.fs
 kal_fs_capacity
-kal_fs_close_dir
-kal_fs_close_file
 kal_fs_dir_attenuate
 kal_fs_file_info
 kal_fs_hard_link
@@ -84,17 +83,13 @@ kal_fs_seek
 kal_fs_set_executable_at
 kal_fs_set_modified
 kal_fs_set_modified_at
-kal_fs_stream
 kal_fs_truncate
 kal_fs_unlock
 kal_fs_write_at
 # openkal.process
-kal_process_channel
-kal_process_channel_close
-kal_process_close
+kal_process_pipe
 kal_process_end_as_requested
 kal_process_info
-kal_process_job_close
 kal_process_job_create
 kal_process_job_enter
 kal_process_job_foreground
@@ -105,7 +100,6 @@ kal_process_job_retire
 kal_process_job_terminate
 kal_process_job_usage
 kal_process_open_id
-kal_process_props
 kal_process_self
 kal_process_spawn
 kal_process_stop_requested
@@ -116,7 +110,6 @@ kal_task_cores
 kal_task_current
 kal_task_join
 kal_task_parallelism
-kal_task_props
 kal_task_set_priority
 kal_task_stack
 kal_task_start
@@ -130,7 +123,6 @@ kal_exec_alloc_at
 kal_exec_free
 kal_exec_granularity
 kal_exec_map_part
-kal_exec_props
 kal_exec_publish
 kal_exec_publish_part
 kal_exec_seal_part
@@ -139,29 +131,12 @@ kal_terminal_get_mode
 kal_terminal_props
 kal_terminal_set_mode
 kal_terminal_size
-# openkal.net
-kal_net_accept
-kal_net_close
-kal_net_close_listener
-kal_net_connect
-kal_net_connect_at
-kal_net_listen
-kal_net_listen_at
-kal_net_listener_local
-kal_net_local
-kal_net_peer
-kal_net_props
-kal_net_shutdown
-kal_net_stream
 # openkal.datagram
-kal_datagram_close
 kal_datagram_local
 kal_datagram_open
-kal_datagram_props
 kal_datagram_recv_from
 kal_datagram_send_to
 # openkal.space
-kal_space_props
 kal_space_start
 # openkal.timeout
 kal_timeout_accept
@@ -178,14 +153,12 @@ kal_map_sync
 kal_region_commit
 kal_region_decommit
 kal_region_discard
-kal_region_props
 kal_region_release
 kal_region_reserve
 # openkal.prof
 kal_prof_active
 kal_prof_counter
 kal_prof_mark
-kal_prof_props
 kal_prof_sample_begin
 kal_prof_sample_end
 kal_prof_sample_take
@@ -193,23 +166,20 @@ kal_prof_touch_begin
 kal_prof_touch_end
 kal_prof_touch_take
 # openkal.debug
-kal_debug_props
 kal_debug_symbolize
 # openkal.secret
-kal_secret_close
 kal_secret_get
 kal_secret_open
 kal_secret_put
 kal_secret_remove
-# openkal.channel
-kal_channel_accept
-kal_channel_adopt
-kal_channel_close
-kal_channel_connect_at
-kal_channel_limits
-kal_channel_listen_at
-kal_channel_listener_close
-kal_channel_pair
-kal_channel_receive
-kal_channel_send
-kal_channel_stream
+# openkal.link
+kal_link_accept
+kal_link_adopt
+kal_link_connect
+kal_link_endpoint
+kal_link_limits
+kal_link_listen
+kal_link_pair
+kal_link_receive
+kal_link_send
+kal_link_shutdown

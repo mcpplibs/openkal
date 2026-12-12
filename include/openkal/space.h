@@ -61,7 +61,7 @@ extern "C" {
  *
  * The result is a process: a context with an address space of its own is what
  * that word means, so `kal_process_wait', `kal_process_terminate' and
- * `kal_process_close' apply to it unchanged rather than being restated here.
+ * `kal_close' apply to it unchanged rather than being restated here.
  *
  * The copy is taken at this call. What the caller stores afterwards is not seen
  * by the started context, and what the started context stores is not seen by the
@@ -85,8 +85,6 @@ extern "C" {
  * establish the context by setting a program counter and a stack pointer. */
 int kal_space_start(void (*entry)(void*), void* arg, void* stack_top,
                     struct kal_process* out);
-
-kal_uintptr kal_space_props(void);
 
 #ifdef __cplusplus
 }

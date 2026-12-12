@@ -17,6 +17,7 @@ export import openkal.types;
 
 export using ::kal_version;
 export using ::kal_interfaces;
+export using ::kal_props;   // 0.27
 
 export namespace kal {
 
@@ -51,7 +52,7 @@ inline constexpr interfaces_set process  {KAL_IFACE_PROCESS};
 inline constexpr interfaces_set task     {KAL_IFACE_TASK};
 inline constexpr interfaces_set exec     {KAL_IFACE_EXEC};
 inline constexpr interfaces_set terminal {KAL_IFACE_TERMINAL};
-inline constexpr interfaces_set net      {KAL_IFACE_NET};
+inline constexpr interfaces_set link     {KAL_IFACE_LINK};     // 0.27: was net's position
 inline constexpr interfaces_set datagram {KAL_IFACE_DATAGRAM};
 inline constexpr interfaces_set space    {KAL_IFACE_SPACE};
 inline constexpr interfaces_set timeout  {KAL_IFACE_TIMEOUT};
@@ -60,7 +61,6 @@ inline constexpr interfaces_set region   {KAL_IFACE_REGION};   // 0.20
 inline constexpr interfaces_set prof     {KAL_IFACE_PROF};     // 0.20
 inline constexpr interfaces_set debug    {KAL_IFACE_DEBUG};    // 0.20
 inline constexpr interfaces_set secret   {KAL_IFACE_SECRET};   // 0.26.2
-inline constexpr interfaces_set channel  {KAL_IFACE_CHANNEL};  // 0.26.3
 }
 
 inline interfaces_set interfaces() {

@@ -12,9 +12,11 @@
 // a library at the kernel boundary, and would oblige an implementation whose
 // environment has no kernel mutex to construct one.
 module;
+#include <openkal/version.h>
 #include <openkal/task.h>
 
 export module openkal.task;
+import openkal.version;   // kal_props (0.27)
 export import openkal.types;
 
 export using ::kal_task;
@@ -30,7 +32,6 @@ export using ::kal_task_cores;
 export using ::kal_task_set_priority;
 export using ::kal_task_wait;
 export using ::kal_task_wake;
-export using ::kal_task_props;
 
 static_assert(sizeof(kal_task) == sizeof(kal_uintptr), "clause 7.2");
 
@@ -62,7 +63,7 @@ inline constexpr kal_uintptr low        = KAL_TASK_PRIORITY_LOW;
 inline constexpr kal_uintptr background = KAL_TASK_PRIORITY_BACKGROUND;
 }
 
-inline props properties() { return props{kal_task_props()}; }
+inline props properties() { return props{kal_props(KAL_IFACE_TASK)}; }
 inline bool  has(props p) { return properties().has(p); }
 
 }

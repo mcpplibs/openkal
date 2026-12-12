@@ -31,24 +31,11 @@ void okc_declarations_c(void)
 {
     (void)sizeof(&kal_abort);
     (void)sizeof(&kal_alloc);
-    (void)sizeof(&kal_channel_accept);
-    (void)sizeof(&kal_channel_adopt);
-    (void)sizeof(&kal_channel_close);
-    (void)sizeof(&kal_channel_connect_at);
-    (void)sizeof(&kal_channel_limits);
-    (void)sizeof(&kal_channel_listen_at);
-    (void)sizeof(&kal_channel_listener_close);
-    (void)sizeof(&kal_channel_pair);
-    (void)sizeof(&kal_channel_receive);
-    (void)sizeof(&kal_channel_send);
-    (void)sizeof(&kal_channel_stream);
-    (void)sizeof(&kal_datagram_close);
+    (void)sizeof(&kal_close);
     (void)sizeof(&kal_datagram_local);
     (void)sizeof(&kal_datagram_open);
-    (void)sizeof(&kal_datagram_props);
     (void)sizeof(&kal_datagram_recv_from);
     (void)sizeof(&kal_datagram_send_to);
-    (void)sizeof(&kal_debug_props);
     (void)sizeof(&kal_debug_symbolize);
     (void)sizeof(&kal_env_arg);
     (void)sizeof(&kal_env_arg_count);
@@ -64,15 +51,12 @@ void okc_declarations_c(void)
     (void)sizeof(&kal_exec_free);
     (void)sizeof(&kal_exec_granularity);
     (void)sizeof(&kal_exec_map_part);
-    (void)sizeof(&kal_exec_props);
     (void)sizeof(&kal_exec_publish);
     (void)sizeof(&kal_exec_publish_part);
     (void)sizeof(&kal_exec_seal_part);
     (void)sizeof(&kal_exit);
     (void)sizeof(&kal_free);
     (void)sizeof(&kal_fs_capacity);
-    (void)sizeof(&kal_fs_close_dir);
-    (void)sizeof(&kal_fs_close_file);
     (void)sizeof(&kal_fs_dir_attenuate);
     (void)sizeof(&kal_fs_file_info);
     (void)sizeof(&kal_fs_hard_link);
@@ -99,35 +83,27 @@ void okc_declarations_c(void)
     (void)sizeof(&kal_fs_set_executable_at);
     (void)sizeof(&kal_fs_set_modified);
     (void)sizeof(&kal_fs_set_modified_at);
-    (void)sizeof(&kal_fs_stream);
     (void)sizeof(&kal_fs_truncate);
     (void)sizeof(&kal_fs_unlock);
     (void)sizeof(&kal_fs_write_at);
     (void)sizeof(&kal_interfaces);
+    (void)sizeof(&kal_link_accept);
+    (void)sizeof(&kal_link_adopt);
+    (void)sizeof(&kal_link_connect);
+    (void)sizeof(&kal_link_endpoint);
+    (void)sizeof(&kal_link_limits);
+    (void)sizeof(&kal_link_listen);
+    (void)sizeof(&kal_link_pair);
+    (void)sizeof(&kal_link_receive);
+    (void)sizeof(&kal_link_send);
+    (void)sizeof(&kal_link_shutdown);
     (void)sizeof(&kal_map_file);
     (void)sizeof(&kal_map_release);
     (void)sizeof(&kal_map_sync);
     (void)sizeof(&kal_memory_granularity);
     (void)sizeof(&kal_memory_info);
-    (void)sizeof(&kal_net_accept);
-    (void)sizeof(&kal_net_close);
-    (void)sizeof(&kal_net_close_listener);
-    (void)sizeof(&kal_net_connect);
-    (void)sizeof(&kal_net_connect_at);
-    (void)sizeof(&kal_net_listen);
-    (void)sizeof(&kal_net_listen_at);
-    (void)sizeof(&kal_net_listener_local);
-    (void)sizeof(&kal_net_local);
-    (void)sizeof(&kal_net_peer);
-    (void)sizeof(&kal_net_props);
-    (void)sizeof(&kal_net_shutdown);
-    (void)sizeof(&kal_net_stream);
-    (void)sizeof(&kal_process_channel);
-    (void)sizeof(&kal_process_channel_close);
-    (void)sizeof(&kal_process_close);
     (void)sizeof(&kal_process_end_as_requested);
     (void)sizeof(&kal_process_info);
-    (void)sizeof(&kal_process_job_close);
     (void)sizeof(&kal_process_job_create);
     (void)sizeof(&kal_process_job_enter);
     (void)sizeof(&kal_process_job_foreground);
@@ -138,7 +114,7 @@ void okc_declarations_c(void)
     (void)sizeof(&kal_process_job_terminate);
     (void)sizeof(&kal_process_job_usage);
     (void)sizeof(&kal_process_open_id);
-    (void)sizeof(&kal_process_props);
+    (void)sizeof(&kal_process_pipe);
     (void)sizeof(&kal_process_self);
     (void)sizeof(&kal_process_spawn);
     (void)sizeof(&kal_process_stop_requested);
@@ -147,32 +123,29 @@ void okc_declarations_c(void)
     (void)sizeof(&kal_prof_active);
     (void)sizeof(&kal_prof_counter);
     (void)sizeof(&kal_prof_mark);
-    (void)sizeof(&kal_prof_props);
     (void)sizeof(&kal_prof_sample_begin);
     (void)sizeof(&kal_prof_sample_end);
     (void)sizeof(&kal_prof_sample_take);
     (void)sizeof(&kal_prof_touch_begin);
     (void)sizeof(&kal_prof_touch_end);
     (void)sizeof(&kal_prof_touch_take);
+    (void)sizeof(&kal_props);
     (void)sizeof(&kal_random_fill);
-    (void)sizeof(&kal_random_props);
     (void)sizeof(&kal_region_commit);
     (void)sizeof(&kal_region_decommit);
     (void)sizeof(&kal_region_discard);
-    (void)sizeof(&kal_region_props);
     (void)sizeof(&kal_region_release);
     (void)sizeof(&kal_region_reserve);
-    (void)sizeof(&kal_secret_close);
     (void)sizeof(&kal_secret_get);
     (void)sizeof(&kal_secret_open);
     (void)sizeof(&kal_secret_put);
     (void)sizeof(&kal_secret_remove);
-    (void)sizeof(&kal_space_props);
     (void)sizeof(&kal_space_start);
     (void)sizeof(&kal_stderr);
     (void)sizeof(&kal_stdin);
     (void)sizeof(&kal_stdout);
     (void)sizeof(&kal_stream_flush);
+    (void)sizeof(&kal_stream_of);
     (void)sizeof(&kal_stream_props);
     (void)sizeof(&kal_stream_read);
     (void)sizeof(&kal_stream_write);
@@ -180,7 +153,6 @@ void okc_declarations_c(void)
     (void)sizeof(&kal_task_current);
     (void)sizeof(&kal_task_join);
     (void)sizeof(&kal_task_parallelism);
-    (void)sizeof(&kal_task_props);
     (void)sizeof(&kal_task_set_priority);
     (void)sizeof(&kal_task_stack);
     (void)sizeof(&kal_task_start);
@@ -200,7 +172,6 @@ void okc_declarations_c(void)
     (void)sizeof(&kal_timeout_recv_from);
     (void)sizeof(&kal_timeout_wait_process);
     (void)sizeof(&kal_timeout_write);
-    (void)sizeof(&kal_time_props);
     (void)sizeof(&kal_time_sleep);
     (void)sizeof(&kal_time_wall);
     (void)sizeof(&kal_version);
@@ -213,24 +184,11 @@ void okc_declarations_c(void)
 #if defined(__ELF__)
 #pragma weak kal_abort
 #pragma weak kal_alloc
-#pragma weak kal_channel_accept
-#pragma weak kal_channel_adopt
-#pragma weak kal_channel_close
-#pragma weak kal_channel_connect_at
-#pragma weak kal_channel_limits
-#pragma weak kal_channel_listen_at
-#pragma weak kal_channel_listener_close
-#pragma weak kal_channel_pair
-#pragma weak kal_channel_receive
-#pragma weak kal_channel_send
-#pragma weak kal_channel_stream
-#pragma weak kal_datagram_close
+#pragma weak kal_close
 #pragma weak kal_datagram_local
 #pragma weak kal_datagram_open
-#pragma weak kal_datagram_props
 #pragma weak kal_datagram_recv_from
 #pragma weak kal_datagram_send_to
-#pragma weak kal_debug_props
 #pragma weak kal_debug_symbolize
 #pragma weak kal_env_arg
 #pragma weak kal_env_arg_count
@@ -246,15 +204,12 @@ void okc_declarations_c(void)
 #pragma weak kal_exec_free
 #pragma weak kal_exec_granularity
 #pragma weak kal_exec_map_part
-#pragma weak kal_exec_props
 #pragma weak kal_exec_publish
 #pragma weak kal_exec_publish_part
 #pragma weak kal_exec_seal_part
 #pragma weak kal_exit
 #pragma weak kal_free
 #pragma weak kal_fs_capacity
-#pragma weak kal_fs_close_dir
-#pragma weak kal_fs_close_file
 #pragma weak kal_fs_dir_attenuate
 #pragma weak kal_fs_file_info
 #pragma weak kal_fs_hard_link
@@ -281,35 +236,27 @@ void okc_declarations_c(void)
 #pragma weak kal_fs_set_executable_at
 #pragma weak kal_fs_set_modified
 #pragma weak kal_fs_set_modified_at
-#pragma weak kal_fs_stream
 #pragma weak kal_fs_truncate
 #pragma weak kal_fs_unlock
 #pragma weak kal_fs_write_at
 #pragma weak kal_interfaces
+#pragma weak kal_link_accept
+#pragma weak kal_link_adopt
+#pragma weak kal_link_connect
+#pragma weak kal_link_endpoint
+#pragma weak kal_link_limits
+#pragma weak kal_link_listen
+#pragma weak kal_link_pair
+#pragma weak kal_link_receive
+#pragma weak kal_link_send
+#pragma weak kal_link_shutdown
 #pragma weak kal_map_file
 #pragma weak kal_map_release
 #pragma weak kal_map_sync
 #pragma weak kal_memory_granularity
 #pragma weak kal_memory_info
-#pragma weak kal_net_accept
-#pragma weak kal_net_close
-#pragma weak kal_net_close_listener
-#pragma weak kal_net_connect
-#pragma weak kal_net_connect_at
-#pragma weak kal_net_listen
-#pragma weak kal_net_listen_at
-#pragma weak kal_net_listener_local
-#pragma weak kal_net_local
-#pragma weak kal_net_peer
-#pragma weak kal_net_props
-#pragma weak kal_net_shutdown
-#pragma weak kal_net_stream
-#pragma weak kal_process_channel
-#pragma weak kal_process_channel_close
-#pragma weak kal_process_close
 #pragma weak kal_process_end_as_requested
 #pragma weak kal_process_info
-#pragma weak kal_process_job_close
 #pragma weak kal_process_job_create
 #pragma weak kal_process_job_enter
 #pragma weak kal_process_job_foreground
@@ -320,7 +267,7 @@ void okc_declarations_c(void)
 #pragma weak kal_process_job_terminate
 #pragma weak kal_process_job_usage
 #pragma weak kal_process_open_id
-#pragma weak kal_process_props
+#pragma weak kal_process_pipe
 #pragma weak kal_process_self
 #pragma weak kal_process_spawn
 #pragma weak kal_process_stop_requested
@@ -329,32 +276,29 @@ void okc_declarations_c(void)
 #pragma weak kal_prof_active
 #pragma weak kal_prof_counter
 #pragma weak kal_prof_mark
-#pragma weak kal_prof_props
 #pragma weak kal_prof_sample_begin
 #pragma weak kal_prof_sample_end
 #pragma weak kal_prof_sample_take
 #pragma weak kal_prof_touch_begin
 #pragma weak kal_prof_touch_end
 #pragma weak kal_prof_touch_take
+#pragma weak kal_props
 #pragma weak kal_random_fill
-#pragma weak kal_random_props
 #pragma weak kal_region_commit
 #pragma weak kal_region_decommit
 #pragma weak kal_region_discard
-#pragma weak kal_region_props
 #pragma weak kal_region_release
 #pragma weak kal_region_reserve
-#pragma weak kal_secret_close
 #pragma weak kal_secret_get
 #pragma weak kal_secret_open
 #pragma weak kal_secret_put
 #pragma weak kal_secret_remove
-#pragma weak kal_space_props
 #pragma weak kal_space_start
 #pragma weak kal_stderr
 #pragma weak kal_stdin
 #pragma weak kal_stdout
 #pragma weak kal_stream_flush
+#pragma weak kal_stream_of
 #pragma weak kal_stream_props
 #pragma weak kal_stream_read
 #pragma weak kal_stream_write
@@ -362,7 +306,6 @@ void okc_declarations_c(void)
 #pragma weak kal_task_current
 #pragma weak kal_task_join
 #pragma weak kal_task_parallelism
-#pragma weak kal_task_props
 #pragma weak kal_task_set_priority
 #pragma weak kal_task_stack
 #pragma weak kal_task_start
@@ -382,7 +325,6 @@ void okc_declarations_c(void)
 #pragma weak kal_timeout_recv_from
 #pragma weak kal_timeout_wait_process
 #pragma weak kal_timeout_write
-#pragma weak kal_time_props
 #pragma weak kal_time_sleep
 #pragma weak kal_time_wall
 #pragma weak kal_version
@@ -395,24 +337,11 @@ unsigned long okc_names_reached(void)
 #if defined(__ELF__)
     n += (const void*)&kal_abort != 0;
     n += (const void*)&kal_alloc != 0;
-    n += (const void*)&kal_channel_accept != 0;
-    n += (const void*)&kal_channel_adopt != 0;
-    n += (const void*)&kal_channel_close != 0;
-    n += (const void*)&kal_channel_connect_at != 0;
-    n += (const void*)&kal_channel_limits != 0;
-    n += (const void*)&kal_channel_listen_at != 0;
-    n += (const void*)&kal_channel_listener_close != 0;
-    n += (const void*)&kal_channel_pair != 0;
-    n += (const void*)&kal_channel_receive != 0;
-    n += (const void*)&kal_channel_send != 0;
-    n += (const void*)&kal_channel_stream != 0;
-    n += (const void*)&kal_datagram_close != 0;
+    n += (const void*)&kal_close != 0;
     n += (const void*)&kal_datagram_local != 0;
     n += (const void*)&kal_datagram_open != 0;
-    n += (const void*)&kal_datagram_props != 0;
     n += (const void*)&kal_datagram_recv_from != 0;
     n += (const void*)&kal_datagram_send_to != 0;
-    n += (const void*)&kal_debug_props != 0;
     n += (const void*)&kal_debug_symbolize != 0;
     n += (const void*)&kal_env_arg != 0;
     n += (const void*)&kal_env_arg_count != 0;
@@ -428,15 +357,12 @@ unsigned long okc_names_reached(void)
     n += (const void*)&kal_exec_free != 0;
     n += (const void*)&kal_exec_granularity != 0;
     n += (const void*)&kal_exec_map_part != 0;
-    n += (const void*)&kal_exec_props != 0;
     n += (const void*)&kal_exec_publish != 0;
     n += (const void*)&kal_exec_publish_part != 0;
     n += (const void*)&kal_exec_seal_part != 0;
     n += (const void*)&kal_exit != 0;
     n += (const void*)&kal_free != 0;
     n += (const void*)&kal_fs_capacity != 0;
-    n += (const void*)&kal_fs_close_dir != 0;
-    n += (const void*)&kal_fs_close_file != 0;
     n += (const void*)&kal_fs_dir_attenuate != 0;
     n += (const void*)&kal_fs_file_info != 0;
     n += (const void*)&kal_fs_hard_link != 0;
@@ -463,35 +389,27 @@ unsigned long okc_names_reached(void)
     n += (const void*)&kal_fs_set_executable_at != 0;
     n += (const void*)&kal_fs_set_modified != 0;
     n += (const void*)&kal_fs_set_modified_at != 0;
-    n += (const void*)&kal_fs_stream != 0;
     n += (const void*)&kal_fs_truncate != 0;
     n += (const void*)&kal_fs_unlock != 0;
     n += (const void*)&kal_fs_write_at != 0;
     n += (const void*)&kal_interfaces != 0;
+    n += (const void*)&kal_link_accept != 0;
+    n += (const void*)&kal_link_adopt != 0;
+    n += (const void*)&kal_link_connect != 0;
+    n += (const void*)&kal_link_endpoint != 0;
+    n += (const void*)&kal_link_limits != 0;
+    n += (const void*)&kal_link_listen != 0;
+    n += (const void*)&kal_link_pair != 0;
+    n += (const void*)&kal_link_receive != 0;
+    n += (const void*)&kal_link_send != 0;
+    n += (const void*)&kal_link_shutdown != 0;
     n += (const void*)&kal_map_file != 0;
     n += (const void*)&kal_map_release != 0;
     n += (const void*)&kal_map_sync != 0;
     n += (const void*)&kal_memory_granularity != 0;
     n += (const void*)&kal_memory_info != 0;
-    n += (const void*)&kal_net_accept != 0;
-    n += (const void*)&kal_net_close != 0;
-    n += (const void*)&kal_net_close_listener != 0;
-    n += (const void*)&kal_net_connect != 0;
-    n += (const void*)&kal_net_connect_at != 0;
-    n += (const void*)&kal_net_listen != 0;
-    n += (const void*)&kal_net_listen_at != 0;
-    n += (const void*)&kal_net_listener_local != 0;
-    n += (const void*)&kal_net_local != 0;
-    n += (const void*)&kal_net_peer != 0;
-    n += (const void*)&kal_net_props != 0;
-    n += (const void*)&kal_net_shutdown != 0;
-    n += (const void*)&kal_net_stream != 0;
-    n += (const void*)&kal_process_channel != 0;
-    n += (const void*)&kal_process_channel_close != 0;
-    n += (const void*)&kal_process_close != 0;
     n += (const void*)&kal_process_end_as_requested != 0;
     n += (const void*)&kal_process_info != 0;
-    n += (const void*)&kal_process_job_close != 0;
     n += (const void*)&kal_process_job_create != 0;
     n += (const void*)&kal_process_job_enter != 0;
     n += (const void*)&kal_process_job_foreground != 0;
@@ -502,7 +420,7 @@ unsigned long okc_names_reached(void)
     n += (const void*)&kal_process_job_terminate != 0;
     n += (const void*)&kal_process_job_usage != 0;
     n += (const void*)&kal_process_open_id != 0;
-    n += (const void*)&kal_process_props != 0;
+    n += (const void*)&kal_process_pipe != 0;
     n += (const void*)&kal_process_self != 0;
     n += (const void*)&kal_process_spawn != 0;
     n += (const void*)&kal_process_stop_requested != 0;
@@ -511,32 +429,29 @@ unsigned long okc_names_reached(void)
     n += (const void*)&kal_prof_active != 0;
     n += (const void*)&kal_prof_counter != 0;
     n += (const void*)&kal_prof_mark != 0;
-    n += (const void*)&kal_prof_props != 0;
     n += (const void*)&kal_prof_sample_begin != 0;
     n += (const void*)&kal_prof_sample_end != 0;
     n += (const void*)&kal_prof_sample_take != 0;
     n += (const void*)&kal_prof_touch_begin != 0;
     n += (const void*)&kal_prof_touch_end != 0;
     n += (const void*)&kal_prof_touch_take != 0;
+    n += (const void*)&kal_props != 0;
     n += (const void*)&kal_random_fill != 0;
-    n += (const void*)&kal_random_props != 0;
     n += (const void*)&kal_region_commit != 0;
     n += (const void*)&kal_region_decommit != 0;
     n += (const void*)&kal_region_discard != 0;
-    n += (const void*)&kal_region_props != 0;
     n += (const void*)&kal_region_release != 0;
     n += (const void*)&kal_region_reserve != 0;
-    n += (const void*)&kal_secret_close != 0;
     n += (const void*)&kal_secret_get != 0;
     n += (const void*)&kal_secret_open != 0;
     n += (const void*)&kal_secret_put != 0;
     n += (const void*)&kal_secret_remove != 0;
-    n += (const void*)&kal_space_props != 0;
     n += (const void*)&kal_space_start != 0;
     n += (const void*)&kal_stderr != 0;
     n += (const void*)&kal_stdin != 0;
     n += (const void*)&kal_stdout != 0;
     n += (const void*)&kal_stream_flush != 0;
+    n += (const void*)&kal_stream_of != 0;
     n += (const void*)&kal_stream_props != 0;
     n += (const void*)&kal_stream_read != 0;
     n += (const void*)&kal_stream_write != 0;
@@ -544,7 +459,6 @@ unsigned long okc_names_reached(void)
     n += (const void*)&kal_task_current != 0;
     n += (const void*)&kal_task_join != 0;
     n += (const void*)&kal_task_parallelism != 0;
-    n += (const void*)&kal_task_props != 0;
     n += (const void*)&kal_task_set_priority != 0;
     n += (const void*)&kal_task_stack != 0;
     n += (const void*)&kal_task_start != 0;
@@ -564,7 +478,6 @@ unsigned long okc_names_reached(void)
     n += (const void*)&kal_timeout_recv_from != 0;
     n += (const void*)&kal_timeout_wait_process != 0;
     n += (const void*)&kal_timeout_write != 0;
-    n += (const void*)&kal_time_props != 0;
     n += (const void*)&kal_time_sleep != 0;
     n += (const void*)&kal_time_wall != 0;
     n += (const void*)&kal_version != 0;

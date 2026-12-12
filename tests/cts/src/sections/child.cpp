@@ -216,8 +216,8 @@ after g_after;
                     kal_file f{}; char buf[8];
                     if (kal_fs_open(d, grant_marker_file, sizeof grant_marker_file - 1,
                                     kal::fs::open::read.bits, &f) != kal_ok) kal_exit(43);
-                    const kal_intptr r = kal_stream_read(kal_fs_stream(f), buf, sizeof buf);
-                    kal_fs_close_file(f);
+                    const kal_intptr r = kal_stream_read(kal::fs::stream_of(f), buf, sizeof buf);
+                    kal::fs::close(f);
                     if (r < 0 || !same(buf, static_cast<kal_uintptr>(r), grant_markers[i])) kal_exit(44);
                 }
                 kal_exit(0);
@@ -244,7 +244,7 @@ after g_after;
                 unsigned char block[4096];
                 for (unsigned char& b : block) b = 0xA5;
                 for (kal_uintptr at = 0; at < size; at += sizeof block)
-                    if (kal_stream_write(kal_fs_stream(f), block, sizeof block) != static_cast<kal_intptr>(sizeof block)) kal_exit(56);
+                    if (kal_stream_write(kal::fs::stream_of(f), block, sizeof block) != static_cast<kal_intptr>(sizeof block)) kal_exit(56);
                 void* region = nullptr;
                 if (kal_map_file(f, 0, size, kal::map::shared.bits, &region) != kal_ok) kal_exit(57);
                 // The region is released and the file closed before the copy
@@ -252,7 +252,7 @@ after g_after;
                 // by nothing.
                 const auto finish = [&](int status) {
                     kal_map_release(region, size);
-                    kal_fs_close_file(f);
+                    kal::fs::close(f);
                     kal_exit(status);
                 };
                 const int e = kal_fs_truncate(f, 100);
@@ -300,7 +300,7 @@ after g_after;
                 const int e2 = kal::fs::open_file(d, name, sizeof name - 1,
                                                   kal::fs::open::write | kal::fs::open::create, &f);
                 if (e2 == kal_err_permission) kal_exit(70);
-                if (e2 == kal_ok) { kal_fs_close_file(f); kal_fs_remove(d, name, sizeof name - 1); kal_exit(71); }
+                if (e2 == kal_ok) { kal::fs::close(f); kal_fs_remove(d, name, sizeof name - 1); kal_exit(71); }
                 kal_exit(72);
             }
 #endif
@@ -544,7 +544,7 @@ bool start_copy(const char* first_element, const char* errand_argument,
     kal_process child{};
     if (!start_copy_running(first_element, errand_argument, child)) return false;
     const int e = kal_process_wait(child, &status, &terminated);
-    kal_process_close(child);
+    kal::process::close(child);
     return e == kal_ok;
 }
 
@@ -576,7 +576,7 @@ bool start_copy_granting(const char* errand_argument, const kal_preopen* grants,
                           &streams, &child) != kal_ok)
         return false;
     const int e = kal_process_wait(child, &status, &terminated);
-    kal_process_close(child);
+    kal::process::close(child);
     return e == kal_ok;
 }
 
@@ -594,7 +594,7 @@ bool start_copy_granting_with(const char* errand_argument, const kal_preopen* gr
                                 &streams, &child);
     if (spawned != kal_ok) return true;
     const int e = kal_process_wait(child, &status, &terminated);
-    kal_process_close(child);
+    kal::process::close(child);
     return e == kal_ok;
 }
 
@@ -610,7 +610,7 @@ bool start_copy_given(const char** argv, const kal_uintptr* lens, kal_uintptr co
                                 &streams, &child);
     if (spawned != kal_ok) return true;
     const int e = kal_process_wait(child, &status, &terminated);
-    kal_process_close(child);
+    kal::process::close(child);
     return e == kal_ok;
 }
 
@@ -628,7 +628,7 @@ bool start_copy_with(const char* errand_argument, kal_uintptr flags,
                                 &streams, &child);
     if (spawned != kal_ok) return true;
     const int e = kal_process_wait(child, &status, &terminated);
-    kal_process_close(child);
+    kal::process::close(child);
     return e == kal_ok;
 }
 
@@ -646,7 +646,7 @@ bool start_copy_in_unit_with(const char* errand_argument, kal_job& unit, kal_uin
                                 &streams, &child);
     if (spawned != kal_ok) return true;
     const int e = kal_process_wait(child, &status, &terminated);
-    kal_process_close(child);
+    kal::process::close(child);
     return e == kal_ok;
 }
 

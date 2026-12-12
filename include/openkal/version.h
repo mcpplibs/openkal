@@ -42,8 +42,8 @@
  * for the reason tools/check-readme-versions.sh exists --- the one fact a
  * consumer actually asks for was checked by nobody. */
 #define KAL_VERSION_MAJOR 0u
-#define KAL_VERSION_MINOR 26u
-#define KAL_VERSION_PATCH 4u
+#define KAL_VERSION_MINOR 27u
+#define KAL_VERSION_PATCH 0u
 
 #define KAL_VERSION_MAKE(major, minor, patch)             \
     (((kal_u64)(major) << 32) | ((kal_u64)(minor) << 16) | \
@@ -74,7 +74,7 @@
 #define KAL_IFACE_TASK     ((kal_u64)1u << 8)
 #define KAL_IFACE_EXEC     ((kal_u64)1u << 9)
 #define KAL_IFACE_TERMINAL ((kal_u64)1u << 10)
-#define KAL_IFACE_NET      ((kal_u64)1u << 11)
+#define KAL_IFACE_LINK     ((kal_u64)1u << 11)   /* version 0.27: was openkal.net's */
 #define KAL_IFACE_DATAGRAM ((kal_u64)1u << 12)
 #define KAL_IFACE_SPACE    ((kal_u64)1u << 13)
 #define KAL_IFACE_TIMEOUT  ((kal_u64)1u << 14)
@@ -83,7 +83,7 @@
 #define KAL_IFACE_PROF     ((kal_u64)1u << 17)   /* version 0.20 */
 #define KAL_IFACE_DEBUG    ((kal_u64)1u << 18)   /* version 0.20 */
 #define KAL_IFACE_SECRET   ((kal_u64)1u << 19)   /* version 0.26.2 */
-#define KAL_IFACE_CHANNEL  ((kal_u64)1u << 20)   /* version 0.26.3 */
+/* Position 20 (openkal.channel, 0.26.3 to 0.26.4) is not assigned from 0.27: a channel is a link. */
 
 #ifdef __cplusplus
 extern "C" {
@@ -95,6 +95,13 @@ kal_u64 kal_version(void);
 
 /* The interfaces this implementation provides, as positions above. */
 kal_u64 kal_interfaces(void);
+
+/* The properties of one interface this implementation provides, as that interface's positions
+ * (`KAL_LINK_PROP_*', `KAL_TASK_PROP_*', ...); zero for an interface it does not provide. Here, so that
+ * asking links nothing of the interface asked about. Version 0.27: replaces each interface's own
+ * enquiry. The enquiries about one resource remain where the resource is (`kal_stream_props',
+ * `kal_terminal_props', `kal_fs_props'). */
+kal_uintptr kal_props(kal_u64 iface);
 
 #ifdef __cplusplus
 }

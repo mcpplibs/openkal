@@ -90,8 +90,6 @@ struct kal_prof_sample {
 };
 
 #define KAL_PROF_PROP_SAMPLES ((kal_uintptr)1u << 0)
-
-kal_uintptr kal_prof_props(void);
 int        kal_prof_sample_begin(kal_u32 per_second);
 kal_intptr kal_prof_sample_take(struct kal_prof_sample* out, kal_uintptr count);
 int        kal_prof_sample_end(void);

@@ -1,5 +1,6 @@
 module okc.exec;
 
+import openkal.version;
 import openkal.types;
 import openkal.exec;
 import openkal.memory;
@@ -53,12 +54,12 @@ fn function_at(void* p) {
 // part, recorded by the environment while the program runs as it would.
 void touches() {
     const kal_uintptr g = kal_exec_granularity();
-    if ((kal_prof_props() & kal_uintptr{2}) == 0) {
+    if ((kal_props(kal::macros::KAL_IFACE_PROF_M) & kal_uintptr{2}) == 0) {
         observe(kind::behaviour, kal_prof_touch_begin(nullptr, g) == kal_err_not_supported,
                 "touches are refused where the implementation does not state them");
         return;
     }
-    if (g == 0 || !(kal_exec_props() & kal::exec::available.bits)) {
+    if (g == 0 || !(kal_props(kal::macros::KAL_IFACE_EXEC_M) & kal::exec::available.bits)) {
         unobserved(kind::behaviour, "the first execution of each page is recorded, in order",
                    "executable memory is not available");
         return;
@@ -118,9 +119,9 @@ bool make_file() {
         for (kal_uintptr i = 0; i < sizeof block; ++i) block[i] = pattern(at + i);
         if (at == kAlign)
             for (unsigned long i = 0; i < kReturns42Size; ++i) block[i] = kReturns42[i];
-        ok = kal_stream_write(kal_fs_stream(f), block, sizeof block) == static_cast<kal_intptr>(sizeof block);
+        ok = kal_stream_write(kal::fs::stream_of(f), block, sizeof block) == static_cast<kal_intptr>(sizeof block);
     }
-    kal_fs_close_file(f);
+    kal::fs::close(f);
     return ok;
 }
 
@@ -220,7 +221,7 @@ void from_a_file() {
     }
     void* r = kal_exec_alloc(3 * kAlign);
     if (r == nullptr) {
-        kal_fs_close_file(f);
+        kal::fs::close(f);
         kal_fs_remove(kal::fs::working(), kFile, sizeof kFile - 1);
         return;
     }
@@ -274,7 +275,7 @@ void from_a_file() {
             kal_exec_free(w, 2 * kAlign);
         }
         // The handle may go: the parts outlive it.
-        kal_fs_close_file(f);
+        kal::fs::close(f);
         f = kal_file{};
         bool same = true;
         for (kal_uintptr i = 0; i < kAlign; i += 997)
@@ -287,7 +288,7 @@ void from_a_file() {
         observe(kind::behaviour, c[2 * kAlign + 1] == 8, "the rest of the region is still writable");
     }
     kal_exec_free(r, 3 * kAlign);
-    if (f.h) kal_fs_close_file(f);
+    if (f.h) kal::fs::close(f);
     kal_fs_remove(kal::fs::working(), kFile, sizeof kFile - 1);
 }
 #endif
@@ -306,9 +307,9 @@ void run() {
         return;
     }
 
-    claim("kal_exec_props()", kal_exec_props());
+    claim("kal_props(kal::macros::KAL_IFACE_EXEC_M)", kal_props(kal::macros::KAL_IFACE_EXEC_M));
     observe(kind::abi,
-            (kal_exec_props() & ~(kal::exec::republish | kal::exec::available | kal::exec::file | kal::exec::place
+            (kal_props(kal::macros::KAL_IFACE_EXEC_M) & ~(kal::exec::republish | kal::exec::available | kal::exec::file | kal::exec::place
                                   | kal::exec::seal_forever | kal::exec::bti).bits) == 0,
             "no position the specification has not assigned is reported");
 
@@ -322,7 +323,7 @@ void run() {
     // producer decided for every environment, and the consumer resolves
     // nothing. So the position exists, and this is the observation that keeps
     // it from being the unverified path the clause warns about.
-    const bool available = (kal_exec_props() & kal::exec::available.bits) != 0;
+    const bool available = (kal_props(kal::macros::KAL_IFACE_EXEC_M) & kal::exec::available.bits) != 0;
 
     void* p = kal_exec_alloc(kReturns42Size);
     if (!available) {
@@ -440,10 +441,10 @@ void run() {
         }
     }
 
-    claim("KAL_EXEC_PROP_FILE", kal_exec_props() & kal::exec::file.bits);
-    claim("KAL_EXEC_PROP_PLACE", kal_exec_props() & kal::exec::place.bits);
-    claim("KAL_EXEC_PROP_SEAL_FOREVER", kal_exec_props() & kal::exec::seal_forever.bits);
-    claim("KAL_EXEC_PROP_BTI", kal_exec_props() & kal::exec::bti.bits);
+    claim("KAL_EXEC_PROP_FILE", kal_props(kal::macros::KAL_IFACE_EXEC_M) & kal::exec::file.bits);
+    claim("KAL_EXEC_PROP_PLACE", kal_props(kal::macros::KAL_IFACE_EXEC_M) & kal::exec::place.bits);
+    claim("KAL_EXEC_PROP_SEAL_FOREVER", kal_props(kal::macros::KAL_IFACE_EXEC_M) & kal::exec::seal_forever.bits);
+    claim("KAL_EXEC_PROP_BTI", kal_props(kal::macros::KAL_IFACE_EXEC_M) & kal::exec::bti.bits);
     at_an_address();
     zero_and_sealed();
 #if defined(MCPP_FEATURE_PROF)

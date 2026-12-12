@@ -15,6 +15,8 @@
 #ifndef OPENKAL_DATAGRAM_H
 #define OPENKAL_DATAGRAM_H
 #include "types.h"
+/* For kal_close, which releases a datagram endpoint (version 0.27). */
+#include "stream.h"
 
 /* An opaque handle occupying one machine word, per clause 7.2.
  *
@@ -45,7 +47,7 @@ int kal_datagram_local(struct kal_datagram d, struct kal_endpoint* out);
 
 /* Sends one message.
  *
- * Sending and receiving are independent in the sense `net.h' states for a
+ * Sending and receiving are independent in the sense `link.h' states for a
  * connection (version 0.13): a context waiting in kal_datagram_recv_from shall
  * not delay a send upon the same socket from another context.
  *
@@ -67,9 +69,8 @@ kal_intptr kal_datagram_recv_from(struct kal_datagram d,
                                   void* buf, kal_uintptr len,
                                   struct kal_endpoint* from);
 
-void kal_datagram_close(struct kal_datagram d);
-
-kal_uintptr kal_datagram_props(void);
+/* A datagram endpoint is released with kal_close (KAL_KIND_DATAGRAM); its properties, the positions
+ * above, are kal_props(KAL_IFACE_DATAGRAM). Version 0.27. */
 
 #ifdef __cplusplus
 }

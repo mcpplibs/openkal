@@ -30,9 +30,9 @@ bool make_file() {
     for (kal_uintptr at = 0; ok && at < kSize; at += sizeof block) {
         const kal_uintptr n = kSize - at < sizeof block ? kSize - at : sizeof block;
         for (kal_uintptr i = 0; i < n; ++i) block[i] = pattern(at + i);
-        ok = kal_stream_write(kal_fs_stream(f), block, n) == static_cast<kal_intptr>(n);
+        ok = kal_stream_write(kal::fs::stream_of(f), block, n) == static_cast<kal_intptr>(n);
     }
-    kal_fs_close_file(f);
+    kal::fs::close(f);
     return ok;
 }
 
@@ -48,9 +48,9 @@ int file_byte(kal_uintptr at) {
     unsigned char b = 0;
     int r = -1;
     if (kal_fs_seek(f, static_cast<kal_i64>(at), kal::fs::seek_set, &where) == kal_ok
-        && kal_stream_read(kal_fs_stream(f), &b, 1) == 1)
+        && kal_stream_read(kal::fs::stream_of(f), &b, 1) == 1)
         r = b;
-    kal_fs_close_file(f);
+    kal::fs::close(f);
     return r;
 }
 #endif
@@ -88,7 +88,7 @@ void run() {
                 observe(kind::behaviour, zero, "after the file's end the last page reads zero");
             }
             // The region outlives the handle.
-            kal_fs_close_file(f);
+            kal::fs::close(f);
             if (r.e == kal_ok) {
                 observe(kind::behaviour, static_cast<const unsigned char*>(r.region)[5] == pattern(A + 5),
                         "the region remains readable after its file is closed");
@@ -112,7 +112,7 @@ void run() {
                 observe(kind::behaviour, file_byte(10) == pattern(10), "a private write does not reach the file");
                 kal::map::release(r.region, kSize);
             }
-            kal_fs_close_file(f);
+            kal::fs::close(f);
         }
     }
 
@@ -135,7 +135,7 @@ void run() {
             }
             if (one.e == kal_ok) kal::map::release(one.region, kSize);
             if (two.e == kal_ok) kal::map::release(two.region, kSize);
-            kal_fs_close_file(f);
+            kal::fs::close(f);
         }
     }
 
@@ -155,7 +155,7 @@ void run() {
             observe(kind::behaviour,
                     kal_map_file(f, 0, 100, (kal::map::write | kal::map::shared).bits, &p) == kal_err_permission,
                     "a shared region to write needs a file opened to write");
-            kal_fs_close_file(f);
+            kal::fs::close(f);
         }
     }
 

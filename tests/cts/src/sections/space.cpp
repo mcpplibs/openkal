@@ -1,5 +1,7 @@
 module okc.space;
 
+import openkal.version;
+import openkal.macros;
 import openkal.types;
 import openkal.abort;
 import openkal.process;
@@ -38,7 +40,7 @@ void run() {
     unobserved(kind::behaviour, "openkal.space", "the interface was not selected");
     return;
 #else
-    claim("kal_space_props()", kal_space_props());
+    claim("kal_props(kal::macros::KAL_IFACE_SPACE_M)", kal_props(kal::macros::KAL_IFACE_SPACE_M));
 
     // THE PROPERTY WORD IS REPORTED BEFORE THE OPERATION, because what it says
     // determines what a caller above this interface may do. An environment whose
@@ -83,7 +85,7 @@ void run() {
         observe(kind::behaviour, wrc != kal_ok || status == 7,
                 "the entry received the argument it was given");
 
-        kal_process_close(p);
+        kal::process::close(p);
 
         // THE CALLER'S OWN MEMORY IS UNCHANGED, AND THAT IS THE POINT. A copy is
         // a separate address space; a caller observing a store made by the
@@ -105,7 +107,7 @@ void run() {
             kal_process_wait(p, &status, &terminated);
             observe(kind::behaviour, status == 1,
                     "a second context starts and reports its own status");
-            kal_process_close(p);
+            kal::process::close(p);
         } else {
             unobserved(kind::behaviour, "a second context starts",
                        "the second start was refused");

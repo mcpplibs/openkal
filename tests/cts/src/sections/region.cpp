@@ -1,5 +1,7 @@
 module okc.region;
 
+import openkal.version;
+import openkal.macros;
 import openkal.types;
 import openkal.memory;
 import openkal.region;
@@ -38,7 +40,7 @@ void run() {
     return;
 #else
     const kal_uintptr g = kal_memory_granularity();
-    const kal_uintptr props = kal_region_props();
+    const kal_uintptr props = kal_props(kal::macros::KAL_IFACE_REGION_M);
     claim("kal_region_props", props);
 
     // A RANGE BACKED AT ONCE. Aligned more coarsely than the granularity, as an

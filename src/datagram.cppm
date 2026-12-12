@@ -12,9 +12,11 @@
 // deficient --- clause 6.1 expresses that by absence, and no capability word is
 // needed to say it.
 module;
+#include <openkal/version.h>
 #include <openkal/datagram.h>
 
 export module openkal.datagram;
+import openkal.version;   // kal_props (0.27)
 export import openkal.types;
 
 export using ::kal_datagram;
@@ -23,8 +25,6 @@ export using ::kal_datagram_open;
 export using ::kal_datagram_local;
 export using ::kal_datagram_send_to;
 export using ::kal_datagram_recv_from;
-export using ::kal_datagram_close;
-export using ::kal_datagram_props;
 
 static_assert(sizeof(kal_datagram) == sizeof(kal_uintptr), "clause 7.2");
 
@@ -39,7 +39,7 @@ using props = kal::props<props_tag>;
 inline constexpr props ipv6     {KAL_DGRAM_PROP_IPV6};
 inline constexpr props broadcast{KAL_DGRAM_PROP_BROADCAST};
 
-inline props properties() { return props{kal_datagram_props()}; }
+inline props properties() { return props{kal_props(KAL_IFACE_DATAGRAM)}; }
 inline bool  has(props p) { return properties().has(p); }
 
 struct open_result     { datagram d; int e; };
@@ -80,6 +80,6 @@ inline recv_result recv_from(datagram d, void* p, kal_uintptr n) {
     return { r, from };
 }
 
-inline void close(datagram d) { kal_datagram_close(d); }
+inline void close(datagram d) { kal_close(kal_handle{KAL_KIND_DATAGRAM, d.h}); }
 
 }

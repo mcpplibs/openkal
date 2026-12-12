@@ -44,6 +44,7 @@ export using ::kal_err_not_program;
 
 // Where a connection or a message goes.
 export using ::kal_endpoint;
+export using ::kal_handle;   // a handle of any kind (version 0.27)
 
 // Clause 5.3 freezes the layout. The address is twenty-four bytes so that one
 // carrying a scope identifier fits without a second type; a build in which it

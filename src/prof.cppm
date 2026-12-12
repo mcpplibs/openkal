@@ -13,7 +13,6 @@ export import openkal.types;
 export using ::kal_prof_active;
 export using ::kal_prof_counter;
 export using ::kal_prof_mark;
-export using ::kal_prof_props;
 export using ::kal_prof_sample_begin;
 export using ::kal_prof_sample_take;
 export using ::kal_prof_sample_end;

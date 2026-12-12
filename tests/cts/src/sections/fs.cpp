@@ -20,7 +20,7 @@ constexpr const char* kOther = "okc-conformance-2.tmp";
 kal_dir here() { return kal::fs::working(); }
 
 bool write_bytes(kal_file f, const char* s, kal_uintptr n) {
-    kal_stream st{ kal_fs_stream(f) };
+    kal_stream st{ kal::fs::stream_of(f) };
     const kal_intptr r = kal_stream_write(st, s, n);
     return r == static_cast<kal_intptr>(n);
 }
@@ -32,7 +32,7 @@ bool put_file(const char* name, const char* text) {
     const auto flags = kal::fs::open::write | kal::fs::open::create | kal::fs::open::truncate;
     if (kal::fs::open_file(here(), name, length(name), flags, &f) != kal_ok) return false;
     const bool ok = write_bytes(f, text, length(text));
-    kal_fs_close_file(f);
+    kal::fs::close(f);
     return ok;
 }
 
@@ -40,14 +40,14 @@ long read_file(const char* name, char* buf, kal_uintptr cap) {
     kal_file f{};
     if (kal::fs::open_file(here(), name, length(name), kal::fs::open::read, &f) != kal_ok)
         return -1;
-    kal_stream st{ kal_fs_stream(f) };
+    kal_stream st{ kal::fs::stream_of(f) };
     kal_uintptr have = 0;
     while (have < cap) {
         const kal_intptr r = kal_stream_read(st, buf + have, cap - have);
         if (r <= 0) break;
         have += static_cast<kal_uintptr>(r);
     }
-    kal_fs_close_file(f);
+    kal::fs::close(f);
     return static_cast<long>(have);
 }
 
@@ -161,7 +161,7 @@ void attenuation() {
             "the attenuated handle states it is read-only, and the one it came from does not");
     kal_file f{};
     const bool reads = kal::fs::open_file(ro, kName, length(kName), kal::fs::open::read, &f) == kal_ok;
-    if (reads) kal_fs_close_file(f);
+    if (reads) kal::fs::close(f);
     observe(kind::behaviour, reads, "a read-only handle opens a file for reading");
     observe(kind::behaviour,
             kal::fs::open_file(ro, kOther, length(kOther), kal::fs::open::write | kal::fs::open::create, &f)
@@ -183,7 +183,7 @@ void attenuation() {
                                                        kal::fs::open::write | kal::fs::open::create, &f)
                                         == kal_err_permission,
                 "a directory opened beneath a read-only handle is read-only");
-        kal_fs_close_dir(sub);
+        kal::fs::close(sub);
     }
     kal_dir_rights none{};
     none.self_size = sizeof none;
@@ -191,9 +191,9 @@ void attenuation() {
     if (kal_fs_dir_attenuate(ro, &none, &again) == kal_ok) {
         observe(kind::behaviour, (kal_fs_props(again) & kal::fs::read_only.bits) != 0,
                 "attenuation takes away and does not give back");
-        kal_fs_close_dir(again);
+        kal::fs::close(again);
     }
-    kal_fs_close_dir(ro);
+    kal::fs::close(ro);
 
     kal_dir_rights u{};
     u.self_size = sizeof u;
@@ -205,7 +205,7 @@ void attenuation() {
                                  && kal_fs_info(un, kOther, length(kOther), 0, kal::fs::field::kind, &i) == kal_ok
                                  && i.kind == kal_node_absent,
                 "a handle that states nothing beneath changes answers as before");
-        kal_fs_close_dir(un);
+        kal::fs::close(un);
     }
 
     // THE RECORD: each name once, with what was found; written when the
@@ -222,7 +222,7 @@ void attenuation() {
         kal_dir rd{};
         if (kal_fs_dir_attenuate(here(), &w, &rd) == kal_ok) {
             for (int twice = 0; twice < 2; ++twice) {
-                if (kal::fs::open_file(rd, kName, length(kName), kal::fs::open::read, &f) == kal_ok) kal_fs_close_file(f);
+                if (kal::fs::open_file(rd, kName, length(kName), kal::fs::open::read, &f) == kal_ok) kal::fs::close(f);
                 kal_node_info i = kal::fs::info_for_caller();
                 kal_fs_info(rd, kAbsent, sizeof kAbsent - 1, 0, kal::fs::field::kind, &i);
             }
@@ -233,7 +233,7 @@ void attenuation() {
                     if (kal_fs_list_next(rd, &it, name, sizeof name, &nlen, &kind) != kal_ok) break;
                     if (it == 0 && nlen == 0) break;
                 }
-            kal_fs_close_dir(rd);
+            kal::fs::close(rd);
             char buf[4096];
             const long n = read_file(kRecord, buf, sizeof buf);
             observe(kind::behaviour, n > 0 && count_entry(buf, n, 'r', kName) == 1,
@@ -245,7 +245,7 @@ void attenuation() {
         } else {
             observe(kind::behaviour, false, "a handle is attenuated to record what it reaches");
         }
-        kal_fs_close_file(rec);
+        kal::fs::close(rec);
         kal_fs_remove(here(), kRecord, sizeof kRecord - 1);
     }
     kal_fs_remove(here(), kName, length(kName));
@@ -356,7 +356,7 @@ void run() {
                         && seen.kind == kal_node_file,
                     "the second reference reaches what the first reaches");
             kal_fs_remove(here(), probe, length(probe));
-            kal_fs_close_dir(again);
+            kal::fs::close(again);
         } else {
             unobserved(kind::behaviour, "the second reference reaches what the first reaches",
                        "the directory itself could not be opened");
@@ -392,7 +392,7 @@ void run() {
             observe(kind::behaviour, kal_fs_seek(f, 3, kal::fs::seek_set, &at) == kal_ok && at == 3,
                     "positioning reports where it arrived");
             char buf[8] = {};
-            kal_stream st{ kal_fs_stream(f) };
+            kal_stream st{ kal::fs::stream_of(f) };
             const kal_intptr r = kal_stream_read(st, buf, 4);
             observe(kind::behaviour,
                     r == 4 && buf[0] == '3' && buf[3] == '6',
@@ -431,7 +431,7 @@ void run() {
                 const int e = opened == kal_ok ? kal_fs_set_modified(w, chosen) : opened;
                 kal_node_info after = fresh();
                 const int read_back = opened == kal_ok ? kal_fs_file_info(w, kal::fs::field::all, &after) : opened;
-                if (opened == kal_ok) kal_fs_close_file(w);
+                if (opened == kal_ok) kal::fs::close(w);
                 observe(kind::behaviour,
                         e == kal_ok && read_back == kal_ok
                             && after.modified_ns / 1000000000u == chosen / 1000000000u,
@@ -441,7 +441,7 @@ void run() {
                            "the time an open file reports as its last modification is set",
                            "the implementation does not claim prop_modified_time");
             }
-            kal_fs_close_file(f);
+            kal::fs::close(f);
         }
     }
 
@@ -470,7 +470,7 @@ void run() {
             kal_fs_seek(f, 0, kal::fs::seek_current, &now);
             observe(kind::behaviour, now == 2, "and leaves the position where it was");
             char seq[4] = {};
-            const kal_intptr s1 = kal_stream_read(kal_fs_stream(f), seq, 2);
+            const kal_intptr s1 = kal_stream_read(kal::fs::stream_of(f), seq, 2);
             observe(kind::behaviour, s1 == 2 && seq[0] == '2' && seq[1] == '3',
                     "a sequential transfer afterwards continues from the position");
             char tail[4] = {};
@@ -486,7 +486,7 @@ void run() {
             observe(kind::behaviour, kal_fs_file_info(f, kal::fs::field::all, &info) == kal_ok && info.size == 13
                         && kal_fs_read_at(f, tail, 3, 10) == 3 && tail[0] == 0 && tail[1] == 0 && tail[2] == 'Z',
                     "and what lies between the old end and the write reads as zero");
-            kal_fs_close_file(f);
+            kal::fs::close(f);
         }
 
         if (performs(kind::cost) && put_file(kName, "0123456789") &&
@@ -495,7 +495,7 @@ void run() {
             const kal_duration t0 = kal_time_monotonic();
             for (int i = 0; i < cost_iterations; ++i) kal_fs_read_at(f, b, 4, static_cast<kal_u64>(i % 6));
             measure("reading at an offset", kal_time_monotonic() - t0, cost_iterations);
-            kal_fs_close_file(f);
+            kal::fs::close(f);
         }
     }
 
@@ -521,7 +521,7 @@ void run() {
             kal_u64 at = 0;
             kal_fs_seek(f, 0, kal::fs::seek_set, &at);   // and it shall still append
             write_bytes(f, "two", 3);
-            kal_fs_close_file(f);
+            kal::fs::close(f);
         }
         const long n = read_file(kName, buf, sizeof buf);
         observe(kind::behaviour, n == 6 && buf[0] == 'o' && buf[3] == 't',
@@ -539,8 +539,8 @@ void run() {
         if (e == kal_ok) {
             kal_file f{};
             const auto flags = kal::fs::open::write | kal::fs::open::create;
-            if (kal::fs::open_file(d, "a", 1, flags, &f) == kal_ok) kal_fs_close_file(f);
-            if (kal::fs::open_file(d, "b", 1, flags, &f) == kal_ok) kal_fs_close_file(f);
+            if (kal::fs::open_file(d, "a", 1, flags, &f) == kal_ok) kal::fs::close(f);
+            if (kal::fs::open_file(d, "b", 1, flags, &f) == kal_ok) kal::fs::close(f);
 
             // What was reported is kept, not only how much of it. A count that
             // does not match tells a reader that something is wrong and not
@@ -572,7 +572,7 @@ void run() {
 
             kal_fs_remove(d, "a", 1);
             kal_fs_remove(d, "b", 1);
-            kal_fs_close_dir(d);
+            kal::fs::close(d);
         }
         observe(kind::behaviour, kal_fs_remove(here(), kDir, length(kDir)) == kal_ok,
                 "the directory is removed");
@@ -599,13 +599,13 @@ void run() {
                         "a file removed while it is open loses its name at once");
                 observe(kind::behaviour, write_bytes(f, "held", 4),
                         "and stays usable through the handle that holds it");
-                kal_fs_close_dir(d);
+                kal::fs::close(d);
                 d = {};
                 observe(kind::behaviour, kal_fs_remove(here(), kHeld, length(kHeld)) == kal_ok,
                         "and the directory that held it is removed");
-                kal_fs_close_file(f);
+                kal::fs::close(f);
             }
-            if (d.h) kal_fs_close_dir(d);
+            if (d.h) kal::fs::close(d);
         }
         kal_fs_remove(here(), kHeld, length(kHeld));
     } else {
@@ -992,8 +992,8 @@ void run() {
                     oa != kal_ok || kal_fs_lock(a, 0, 0, 0) == kal_err_invalid,
                     "asking for a lock that is neither shared nor exclusive is refused");
 
-            if (ob == kal_ok) kal_fs_close_file(b);
-            if (oa == kal_ok) kal_fs_close_file(a);
+            if (ob == kal_ok) kal::fs::close(b);
+            if (oa == kal_ok) kal::fs::close(a);
             kal_fs_remove(here(), kName, length(kName));
         } else {
             unobserved(kind::behaviour,
@@ -1145,7 +1145,7 @@ void run() {
         kal_file f{};
         if (kal::fs::open_file(here(), kName, length(kName), kal::fs::open::read, &f) == kal_ok) {
             const kal_file released = f;
-            kal_fs_close_file(f);
+            kal::fs::close(f);
             kal_node_info info = fresh();
             observe(kind::abi, kal_fs_file_info(released, kal::fs::field::all, &info) != kal_ok,
                     "a released handle is not treated as valid");
@@ -1163,7 +1163,7 @@ void run() {
             kal_file f{};
             if (kal::fs::open_file(here(), kName, length(kName), kal::fs::open::read, &f) != kal_ok)
                 all = false;
-            else kal_fs_close_file(f);
+            else kal::fs::close(f);
         }
         observe(kind::stability, all, "a file opened and released many times is openable again");
         kal_fs_remove(here(), kName, length(kName));
@@ -1175,7 +1175,7 @@ void run() {
         for (int i = 0; i < cost_iterations; ++i) {
             kal_file f{};
             if (kal::fs::open_file(here(), kName, length(kName), kal::fs::open::read, &f) == kal_ok)
-                kal_fs_close_file(f);
+                kal::fs::close(f);
         }
         measure("opening and releasing a file", kal_time_monotonic() - t0, cost_iterations);
         kal_fs_remove(here(), kName, length(kName));

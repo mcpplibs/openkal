@@ -20,14 +20,15 @@
 // mechanism reconstructed, which clause 7.1 identifies as a fault in the shape
 // of the specification rather than in the implementation.
 module;
+#include <openkal/version.h>
 #include <openkal/space.h>
 
 export module openkal.space;
+import openkal.version;   // kal_props (0.27)
 export import openkal.types;
 export import openkal.process;
 
 export using ::kal_space_start;
-export using ::kal_space_props;
 
 export namespace kal::space {
 
@@ -37,7 +38,7 @@ using props = kal::props<props_tag>;
 inline constexpr props clone_handles{KAL_SPACE_PROP_CLONE_HANDLES};
 inline constexpr props deferred_copy{KAL_SPACE_PROP_DEFERRED_COPY};
 
-inline props properties() { return props{kal_space_props()}; }
+inline props properties() { return props{kal_props(KAL_IFACE_SPACE)}; }
 inline bool  has(props p) { return properties().has(p); }
 
 struct process_result { kal_process p; int e; };

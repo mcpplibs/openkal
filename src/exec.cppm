@@ -15,9 +15,11 @@
 // answered, and it is expressed as a feature of the implementation package
 // rather than as anything visible here. Clause 6.5 records the arrangement.
 module;
+#include <openkal/version.h>
 #include <openkal/exec.h>
 
 export module openkal.exec;
+import openkal.version;   // kal_props (0.27)
 export import openkal.types;
 export import openkal.fs;
 
@@ -26,7 +28,6 @@ export using ::kal_exec_alloc_at;
 export using ::kal_exec_seal_part;
 export using ::kal_exec_publish;
 export using ::kal_exec_free;
-export using ::kal_exec_props;
 export using ::kal_exec_publish_part;
 export using ::kal_exec_granularity;
 export using ::kal_exec_map_part;
@@ -79,7 +80,7 @@ using seal_flags = kal::props<seal_tag>;
 inline constexpr seal_flags seal_once{0};
 inline constexpr seal_flags forever{KAL_EXEC_SEAL_FOREVER};
 
-inline props properties() { return props{kal_exec_props()}; }
+inline props properties() { return props{kal_props(KAL_IFACE_EXEC)}; }
 inline bool  has(props p) { return properties().has(p); }
 
 inline void* alloc(kal_uintptr size) { return kal_exec_alloc(size); }

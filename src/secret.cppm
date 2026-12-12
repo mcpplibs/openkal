@@ -20,7 +20,6 @@ export import openkal.types;
 export using ::kal_secret_store;
 
 export using ::kal_secret_open;
-export using ::kal_secret_close;
 export using ::kal_secret_put;
 export using ::kal_secret_get;
 export using ::kal_secret_remove;
@@ -42,6 +41,6 @@ inline open_result open() {
     return { s, e };
 }
 
-inline void close(store s) { kal_secret_close(s); }
+inline void close(store s) { kal_close(kal_handle{KAL_KIND_SECRET, s.h}); }
 
 }

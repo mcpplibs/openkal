@@ -1,5 +1,7 @@
 module okc.prof;
 
+import openkal.version;
+import openkal.macros;
 import openkal.types;
 import openkal.prof;
 import openkal.time;
@@ -45,10 +47,10 @@ void run() {
 
     // SAMPLES (0.23): taken by the environment, at the rate asked, of this
     // program's contexts, with the frames of each.
-    claim("kal_prof_props()", kal_prof_props());
-    observe(kind::abi, (kal_prof_props() & ~kal_uintptr{3}) == 0,
+    claim("kal_props(kal::macros::KAL_IFACE_PROF_M)", kal_props(kal::macros::KAL_IFACE_PROF_M));
+    observe(kind::abi, (kal_props(kal::macros::KAL_IFACE_PROF_M) & ~kal_uintptr{3}) == 0,
             "the capability word contains no position the specification has not assigned");
-    if ((kal_prof_props() & kal_uintptr{1}) == 0) {
+    if ((kal_props(kal::macros::KAL_IFACE_PROF_M) & kal_uintptr{1}) == 0) {
         observe(kind::behaviour, kal_prof_sample_begin(1000) == kal_err_not_supported,
                 "sampling is refused where the implementation does not state it");
     } else {

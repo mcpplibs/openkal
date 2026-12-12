@@ -209,8 +209,6 @@ int kal_task_wait(const kal_u32* word, kal_u32 expected,
  * how many were woken. A count of zero wakes none and is permitted. */
 int kal_task_wake(const kal_u32* word, kal_uintptr count, kal_uintptr* woken);
 
-kal_uintptr kal_task_props(void);
-
 #ifdef __cplusplus
 }
 #endif

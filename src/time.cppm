@@ -10,9 +10,11 @@
 // oblige an implementation whose clock cannot be adjusted to claim that it can,
 // or the reverse.
 module;
+#include <openkal/version.h>
 #include <openkal/time.h>
 
 export module openkal.time;
+import openkal.version;   // kal_props (0.27)
 export import openkal.types;
 
 // Nanoseconds. The unit is fixed rather than reported, because a program that
@@ -24,14 +26,13 @@ export using ::kal_time_monotonic;
 export using ::kal_time_wall;
 export using ::kal_time_monotonic_granularity;
 export using ::kal_time_sleep;
-export using ::kal_time_props;
 
 export namespace kal::time {
 
 struct props_tag;
 using props = kal::props<props_tag>;
 
-// Positions in kal_time_props. A position, once assigned, retains its meaning;
+// Positions in kal_props(KAL_IFACE_TIME). A position, once assigned, retains its meaning;
 // an unassigned position reads as zero, so that a program compiled against a
 // later specification behaves correctly against an earlier implementation.
 inline constexpr props wall_available    {KAL_TIME_PROP_WALL_AVAILABLE};
@@ -43,7 +44,7 @@ inline kal_duration wall()        { return kal_time_wall(); }
 inline kal_duration granularity() { return kal_time_monotonic_granularity(); }
 inline void         sleep(kal_duration ns) { kal_time_sleep(ns); }
 
-inline props properties() { return props{kal_time_props()}; }
+inline props properties() { return props{kal_props(KAL_IFACE_TIME)}; }
 inline bool  has(props p) { return properties().has(p); }
 
 }

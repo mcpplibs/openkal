@@ -33,6 +33,8 @@ export using ::kal_stream_write;
 export using ::kal_stream_read;
 export using ::kal_stream_flush;
 export using ::kal_stream_props;
+export using ::kal_stream_of;   // 0.27
+export using ::kal_close;       // 0.27
 
 static_assert(sizeof(kal_stream) == sizeof(kal_uintptr),
               "a handle occupies one machine word: clause 7.2");
@@ -66,5 +68,10 @@ inline int           flush(stream s)                               { return kal_
 // interface's. A caller asks whether a stream is interactive before it has
 // transferred anything, because that is when the answer changes what it does.
 inline stream_props properties(stream s) { return stream_props{kal_stream_props(s)}; }
+
+// The stream of any resource, and the release of any handle (version 0.27). Each interface's module
+// adds overloads for its own handle types, so a C++ caller writes kal::close(f) and kal::stream_of(f).
+inline stream stream_of(kal_handle h) { return kal_stream_of(h); }
+inline void close(kal_handle h) { kal_close(h); }
 
 }

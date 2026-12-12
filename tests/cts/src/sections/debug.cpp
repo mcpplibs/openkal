@@ -1,5 +1,7 @@
 module okc.debug;
 
+import openkal.version;
+import openkal.macros;
 import openkal.types;
 import openkal.debug;
 import openkal.process;
@@ -51,19 +53,19 @@ void run() {
     // WHAT ENDS A PROGRAM FOR A FAULT SAYS WHERE (0.23): the copy writes through
     // a null pointer, and what it wrote to its error stream before it was ended
     // names the fault and its frames.
-    claim("kal_debug_props()", kal_debug_props());
-    observe(kind::abi, (kal_debug_props() & ~kal_uintptr{1}) == 0,
+    claim("kal_props(kal::macros::KAL_IFACE_DEBUG_M)", kal_props(kal::macros::KAL_IFACE_DEBUG_M));
+    observe(kind::abi, (kal_props(kal::macros::KAL_IFACE_DEBUG_M) & ~kal_uintptr{1}) == 0,
             "the capability word contains no position the specification has not assigned");
 #if defined(MCPP_FEATURE_PROCESS) && defined(MCPP_FEATURE_ENV) && defined(MCPP_FEATURE_FS)
-    if ((kal_debug_props() & kal_uintptr{1}) != 0 && kal::process::has(kal::process::channel)) {
+    if ((kal_props(kal::macros::KAL_IFACE_DEBUG_M) & kal_uintptr{1}) != 0 && kal::process::has(kal::process::channel)) {
         kal_stream mine{}, theirs{};
-        if (kal_process_channel(&mine, &theirs) == kal_ok) {
+        if (kal_process_pipe(&mine, &theirs) == kal_ok) {
             const kal_spawn_streams streams{ {0}, {0}, theirs };
             int spawned = -1, status = -1, terminated = -1;
             // The copy is awaited before its error stream is read: a report is
             // a few hundred bytes, which a channel holds.
             const bool ran = start_copy_with(argument_for(errand::fault), 0, streams, spawned, status, terminated);
-            kal_process_channel_close(theirs);
+            kal::process::close_pipe(theirs);
             char report[8192];
             kal_uintptr have = 0;
             for (;;) {
@@ -72,7 +74,7 @@ void run() {
                 if (r <= 0) break;
                 have += static_cast<kal_uintptr>(r);
             }
-            kal_process_channel_close(mine);
+            kal::process::close_pipe(mine);
             auto holds = [&](const char* part) {
                 kal_uintptr n = 0; while (part[n]) ++n;
                 for (kal_uintptr i = 0; i + n <= have; ++i) {

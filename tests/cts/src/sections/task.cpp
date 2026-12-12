@@ -1,5 +1,7 @@
 module okc.task;
 
+import openkal.version;
+import openkal.macros;
 import openkal.types;
 import openkal.task;
 import openkal.time;
@@ -183,7 +185,7 @@ void run() {
     unobserved(kind::behaviour, "openkal.task", "the interface was not selected");
     return;
 #else
-    claim("kal_task_props()", kal_task_props());
+    claim("kal_props(kal::macros::KAL_IFACE_TASK_M)", kal_props(kal::macros::KAL_IFACE_TASK_M));
 
     // A context runs, and the context that started it can tell that it did.
     {
@@ -377,7 +379,7 @@ void run() {
                                     | kal::task::wait_timeout
                                     | kal::task::thread_local_storage
                                     | kal::task::priority).bits;
-        observe(kind::abi, (kal_task_props() & ~assigned) == 0,
+        observe(kind::abi, (kal_props(kal::macros::KAL_IFACE_TASK_M) & ~assigned) == 0,
                 "the capability word contains no position the specification has not assigned");
         // ZERO IS `CANNOT SAY' AND IS DISTINCT FROM ONE, which is the whole
         // reason this enquiry exists: before it, a C library above answered 1
@@ -385,7 +387,7 @@ void run() {
         // An implementation that will not say must say so, and not say "one".
         const kal_uintptr n = kal_task_parallelism();
         observe(kind::behaviour,
-                (kal_task_props() & kal::task::parallel.bits) == 0 ? n == 1 : true,
+                (kal_props(kal::macros::KAL_IFACE_TASK_M) & kal::task::parallel.bits) == 0 ? n == 1 : true,
                 "an implementation whose contexts do not run at once reports one");
         observe(kind::behaviour, kal_task_parallelism() == n,
                 "how many contexts can run at once is the same answer each time");
@@ -405,7 +407,7 @@ void run() {
             kal_task t{};
             if (kal_task_start(sets_its_priority, nullptr, &t) == kal_ok) {
                 kal_task_join(t);
-                if ((kal_task_props() & kal::task::priority.bits) != 0) {
+                if ((kal_props(kal::macros::KAL_IFACE_TASK_M) & kal::task::priority.bits) != 0) {
                     observe(kind::behaviour, g_priority[0] == kal_ok, "a context lowers its claim to background");
                     observe(kind::behaviour, g_priority[1] == kal_ok || g_priority[1] == kal_err_permission,
                             "it asks for low, and is granted it or refused with kal_err_permission");

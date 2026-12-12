@@ -15,7 +15,7 @@ import okc.process;
 import okc.task;
 import okc.exec;
 import okc.terminal;
-import okc.net;
+import okc.link;
 import okc.datagram;
 import okc.space;
 import okc.timeout;
@@ -24,7 +24,6 @@ import okc.region;
 import okc.prof;
 import okc.debug;
 import okc.secret;
-import okc.channel;
 
 namespace okc {
 
@@ -47,7 +46,7 @@ constexpr section_entry sections[] = {
     { "openkal.task",     task::run, true },
     { "openkal.exec",     exec::run, false },
     { "openkal.terminal", terminal::run, false },
-    { "openkal.net",      net::run, false },
+    { "openkal.link",     link::run, false },
     { "openkal.datagram", datagram::run, false },
     { "openkal.space",    space::run, false },
     { "openkal.timeout",  timeout::run, false },
@@ -56,7 +55,6 @@ constexpr section_entry sections[] = {
     { "openkal.prof",     prof::run, true },
     { "openkal.debug",    debug::run, false },
     { "openkal.secret",   secret::run, false },
-    { "openkal.channel",  channel::run, false },
     { "openkal.abort",    termination::run, false },
 };
 

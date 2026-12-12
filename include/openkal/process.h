@@ -7,7 +7,7 @@
 #define OPENKAL_PROCESS_H
 #include "types.h"
 #include "fs.h"
-/* For `kal_process_channel', whose pair of streams is what a parent speaks to
+/* For `kal_process_pipe', whose pair of streams is what a parent speaks to
  * a started program through. A sibling header, per the rule this specification
  * keeps for its own headers. */
 #include "stream.h"
@@ -25,7 +25,7 @@ struct kal_program_identity { kal_u64 id; kal_u64 started_ns; };
  *
  * A STREAM PLACED HERE IS THE STARTED PROGRAM'S FOR AS LONG AS THAT PROGRAM
  * RUNS, AND THE CALLER MAY RELEASE ITS OWN REFERENCE AS SOON AS THE SPAWN HAS
- * RETURNED. `kal_process_channel' below already requires this of a caller in as
+ * RETURNED. `kal_process_pipe' below already requires this of a caller in as
  * many words --- a parent that does not release `theirs' after the spawn never
  * observes the end of input on `mine' --- so an implementation that did not
  * carry the stream across would make that instruction impossible to follow. It
@@ -410,7 +410,8 @@ int kal_process_spawn(const struct kal_spawn* how,
                       const struct kal_spawn_streams* streams,
                       struct kal_process* out);
 
-/* A pair of streams of which one end is intended to cross a spawn boundary.
+/* A pipe: a pair of streams of which one end is intended to cross a spawn boundary. Named
+ * `kal_process_channel' before 0.27, when "channel" came to mean a link's message shape.
  *
  * The caller holds `mine'; `theirs' is what it places in a
  * `kal_spawn_streams'. Bytes written to one end are read from the other, and
@@ -428,13 +429,12 @@ int kal_process_spawn(const struct kal_spawn* how,
  * guessed the other way wrote into an end that refused (measured: a consumer's
  * first program to feed a child's input read nothing).
  *
- * BOTH ENDS ARE OWNED, AND THE RELEASE IS HERE. A parent that does not release
- * `theirs' after the spawn never observes the end of input on `mine' --- the
- * classic deadlock of this arrangement --- so an interface that hands out these
- * streams must also take them back. `kal_stream' has no release of its own
- * precisely because a stream in general has no owner. */
-int  kal_process_channel(struct kal_stream* mine, struct kal_stream* theirs);
-void kal_process_channel_close(struct kal_stream s);
+ * BOTH ENDS ARE OWNED. A parent that does not release `theirs' after the spawn
+ * never observes the end of input on `mine' --- the classic deadlock of this
+ * arrangement. Each end is released with kal_close as KAL_KIND_STREAM_OWNED, a kind of
+ * its own because a stream in general has no owner (KAL_KIND_STREAM is never
+ * released) and an end of a pipe has one. */
+int  kal_process_pipe(struct kal_stream* mine, struct kal_stream* theirs);
 
 /* Waits for a started program to end, and reports its status and whether it
  * was ended rather than ending itself: `terminated' is zero when the program
@@ -455,7 +455,8 @@ int kal_process_wait(struct kal_process, int* status, int* terminated);
  * turns on invisible state is the thing this interface exists to avoid, so the
  * unit has an operation of its own and the caller says which it means. */
 int kal_process_terminate(struct kal_process);
-void kal_process_close(struct kal_process);
+/* A program's handle is released with kal_close (KAL_KIND_PROCESS); releasing it does not end the
+ * program. Version 0.27. */
 
 /* A WORD THIS PROGRAM'S ENVIRONMENT SETS WHEN SOMEBODY HAS ASKED IT TO END.
  * Zero until then, non-zero afterwards, and never cleared. Null where an
@@ -569,7 +570,7 @@ int kal_process_end_as_requested(void);
  * at once. After the program has ended, `memory_bytes' is zero and the peak
  * remains for as long as the caller holds the program's handle, waited for or
  * not --- which is what a C library's `wait4' reports, and why a caller asks
- * after the wait and before `kal_process_close'. Which memory is charged is the
+ * after the wait and before `kal_close'. Which memory is charged is the
  * environment's ---
  * what is resident in one, the program's own footprint in another, what it has
  * committed in a third --- and an implementation states which it reports. What
@@ -615,14 +616,14 @@ struct kal_program_info {
 #define KAL_PINFO_ALL     (KAL_PINFO_ID | KAL_PINFO_STARTED | KAL_PINFO_CPU | KAL_PINFO_ENDED \
                            | KAL_PINFO_MEMORY | KAL_PINFO_FAULTS | KAL_PINFO_MAJOR)
 
-/* A handle to THIS program, owned and released by kal_process_close. It may be
+/* A handle to THIS program, owned and released by kal_close. It may be
  * asked about with kal_process_info, and is refused by kal_process_wait and by
  * kal_process_terminate with kal_err_invalid: a program does not wait for
  * itself, and ending itself is kal_exit. Version 0.17. */
 int kal_process_self(struct kal_process* out);
 
 /* A handle to the program whose identifier is `id', owned and released by
- * kal_process_close. Version 0.17.
+ * kal_close. Version 0.17.
  *
  * A program learns another's identifier from outside this interface --- a
  * client states its own in a message, a file names the program that holds it
@@ -679,13 +680,11 @@ int kal_process_job_enter(struct kal_job*);
  * background leaves nothing for a caller to terminate one at a time. */
 int kal_process_job_terminate(struct kal_job);
 
-/* Releases the caller's reference to a unit. IT DOES NOT END THE UNIT, and an
- * implementation must take care that it does not: this system's job objects can
- * be asked to end their members when the last handle closes, and one that asked
- * for that would make this operation mean something different here from what it
- * means where the unit is a process group and closing is releasing a number.
- * Terminating is `kal_process_job_terminate' and nothing else is. */
-void kal_process_job_close(struct kal_job);
+/* A unit is released with kal_close (KAL_KIND_JOB). RELEASING IT DOES NOT END THE UNIT, and an
+ * implementation must take care that it does not: this system's job objects can be asked to end their
+ * members when the last handle closes, and one that asked for that would make the release mean
+ * something different here from what it means where the unit is a process group and releasing is
+ * releasing a number. Terminating is `kal_process_job_terminate' and nothing else is. Version 0.27. */
 
 /* Gives the foreground of the terminal `terminal' to `unit', or, with a null
  * `unit', to the unit the caller belongs to (version 0.26.3, clause 7.20).
@@ -703,7 +702,7 @@ void kal_process_job_close(struct kal_job);
  * background of a terminal that took its foreground would take it from the
  * program the person is using. A caller whose unit still has members it wants
  * the foreground back from ends the unit first. A program that has ended counts
- * until the caller has released it (kal_process_close), where the environment
+ * until the caller has released it (kal_close), where the environment
  * keeps an ended program until it is collected. Both conditions are read from
  * the terminal and the units as they are, so nothing is kept between a start and
  * this call.
@@ -841,8 +840,6 @@ int kal_process_job_usage(struct kal_job, struct kal_job_usage* out);
  * A program that sets no limit pays nothing for this operation's existence:
  * whatever observes a unit begins with the first limit. */
 int kal_process_job_limit(struct kal_job, kal_uintptr kind, kal_u64 value);
-
-kal_uintptr kal_process_props(void);
 
 #ifdef __cplusplus
 }

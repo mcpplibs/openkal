@@ -1,5 +1,7 @@
 module okc.datagram;
 
+import openkal.version;
+import openkal.macros;
 import openkal.types;
 import openkal.datagram;
 import okc.report;
@@ -27,7 +29,7 @@ void run() {
     unobserved(kind::behaviour, "openkal.datagram", "the interface was not selected");
     return;
 #else
-    claim("kal_datagram_props()", kal_datagram_props());
+    claim("kal_props(kal::macros::KAL_IFACE_DATAGRAM_M)", kal_props(kal::macros::KAL_IFACE_DATAGRAM_M));
 
     kal_endpoint want = loopback_v4(0);
     kal_datagram receiver{};
@@ -43,13 +45,13 @@ void run() {
     const int brc = kal_datagram_local(receiver, &bound);
     observe(kind::behaviour, brc == kal_ok && bound.port != 0,
             "an endpoint opened on port zero reports the port it was given");
-    if (brc != kal_ok || bound.port == 0) { kal_datagram_close(receiver); return; }
+    if (brc != kal_ok || bound.port == 0) { kal::datagram::close(receiver); return; }
 
     kal_datagram sender{};
     const int src = kal_datagram_open(nullptr, &sender);
     observe(kind::behaviour, src == kal_ok,
             "an endpoint that only sends is opened without a local address");
-    if (src != kal_ok) { kal_datagram_close(receiver); return; }
+    if (src != kal_ok) { kal::datagram::close(receiver); return; }
 
     kal_endpoint to = loopback_v4(bound.port);
 
@@ -93,8 +95,8 @@ void run() {
         }
     }
 
-    kal_datagram_close(sender);
-    kal_datagram_close(receiver);
+    kal::datagram::close(sender);
+    kal::datagram::close(receiver);
 
     // An endpoint of a length this implementation does not know is refused
     // rather than read as one it does, for the same reason as in openkal.net.
@@ -106,7 +108,7 @@ void run() {
         const int rc = kal_datagram_open(&odd, &d);
         observe(kind::behaviour, rc == kal_err_invalid,
                 "an endpoint of unknown length is refused, not misread");
-        if (rc == kal_ok) kal_datagram_close(d);
+        if (rc == kal_ok) kal::datagram::close(d);
     }
 #endif
 }

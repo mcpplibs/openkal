@@ -138,7 +138,7 @@ enum kal_error {
 
 /* Where a connection or a message goes. The layout is frozen (clause 5.3).
  *
- * HERE AND NOT IN net.h, because `openkal.datagram' uses it too and either
+ * HERE AND NOT IN link.h, because `openkal.datagram' uses it too and either
  * interface may be provided without the other. A type shared by two interfaces
  * belongs to neither of them.
  *
@@ -168,6 +168,27 @@ struct kal_endpoint {
                          * ask a caller to perform a protocol's byte order
                          * conversion                                        */
 };
+
+/* A handle of any kind: which kind it is, and the handle. Version 0.27.
+ *
+ * Each interface keeps its own handle type (`struct kal_file', `struct kal_link', ...) in its
+ * signatures, so a handle of one kind cannot be passed where another is meant. This form names a
+ * handle where the kind is not known in advance: releasing it (`kal_close'), its stream
+ * (`kal_stream_of'), its endpoint (`kal_link_endpoint'), and a handle carried in a message. Two
+ * words, and it does not grow (clause 4.4, rule 4): it was the carried handle of 0.26.3. */
+struct kal_handle { kal_uintptr kind; kal_uintptr h; };
+
+#define KAL_KIND_STREAM   1u   /* struct kal_stream: borrowed, never released */
+#define KAL_KIND_DIR      2u   /* struct kal_dir      */
+#define KAL_KIND_FILE     3u   /* struct kal_file     */
+#define KAL_KIND_LINK     4u   /* struct kal_link     */
+#define KAL_KIND_LISTENER 5u   /* struct kal_listener */
+#define KAL_KIND_PROCESS  6u   /* struct kal_process  */
+#define KAL_KIND_JOB      7u   /* struct kal_job      */
+#define KAL_KIND_SECRET   8u   /* struct kal_secret_store */
+#define KAL_KIND_DATAGRAM 9u   /* struct kal_datagram */
+#define KAL_KIND_STREAM_OWNED 10u  /* a struct kal_stream the caller owns: an end of kal_process_pipe, or a
+                                      stream received on a link */
 
 #ifdef __cplusplus
 }

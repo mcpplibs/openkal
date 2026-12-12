@@ -171,7 +171,7 @@ void round_trips(kal_secret_store s) {
         r = kal_secret_get(other, service, service_len, b.text, b.len, buf, sizeof buf);
         observe(kind::behaviour, r == 6 && same(buf, (const unsigned char*)"beside", 6),
                 "a store opened beside it reads that secret");
-        kal_secret_close(other);
+        kal::secret::close(other);
     } else {
         unobserved(kind::behaviour, "a second store reads the first's secret", "a second open did not succeed");
     }
@@ -238,7 +238,7 @@ void run() {
     if (may_write()) round_trips(s);
     else unobserved(kind::behaviour, "the round trips through the store",
                     "the store is this user's own; set OPENKAL_CONFORMANCE_SECRET=1 to let the suite write into it");
-    kal_secret_close(s);
+    kal::secret::close(s);
 #endif
 }
 

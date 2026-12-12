@@ -58,7 +58,7 @@ void run() {
     if (!kal::provides(kal::iface::fs)) agrees = false;
 #endif
 #ifdef MCPP_FEATURE_NET
-    if (!kal::provides(kal::iface::net)) agrees = false;
+    if (!kal::provides(kal::iface::link)) agrees = false;
 #endif
 #ifdef MCPP_FEATURE_SPACE
     if (!kal::provides(kal::iface::space)) agrees = false;
@@ -108,12 +108,12 @@ void run() {
                 {"openkal.time", kal::iface::time.bits},       {"openkal.random", kal::iface::random.bits},
                 {"openkal.fs", kal::iface::fs.bits},           {"openkal.process", kal::iface::process.bits},
                 {"openkal.task", kal::iface::task.bits},       {"openkal.exec", kal::iface::exec.bits},
-                {"openkal.terminal", kal::iface::terminal.bits}, {"openkal.net", kal::iface::net.bits},
+                {"openkal.terminal", kal::iface::terminal.bits}, {"openkal.net", kal::iface::link.bits},
                 {"openkal.datagram", kal::iface::datagram.bits}, {"openkal.space", kal::iface::space.bits},
                 {"openkal.timeout", kal::iface::timeout.bits}, {"openkal.map", kal::iface::map.bits},
                 {"openkal.region", kal::iface::region.bits},   {"openkal.prof", kal::iface::prof.bits},
                 {"openkal.debug", kal::iface::debug.bits},     {"openkal.secret", kal::iface::secret.bits},
-                {"openkal.channel", kal::iface::channel.bits},
+                {"openkal.channel", kal::iface::link.bits},
             };
             kal_u64 stated = 0;
             bool known = true;

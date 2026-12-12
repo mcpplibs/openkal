@@ -11,12 +11,14 @@
 // subordinate programs by spawning them and calls neither of the duplicating
 // operations.
 module;
+#include <openkal/version.h>
 #include <openkal/process.h>
 
 export module openkal.process;
+import openkal.version;   // kal_props (0.27)
 export import openkal.types;
 export import openkal.fs;
-// For kal_process_channel, whose pair of streams is what a parent speaks to a
+// For kal_process_pipe, whose pair of streams is what a parent speaks to a
 // started program through.
 export import openkal.stream;
 
@@ -28,14 +30,11 @@ export using ::kal_job;
 export using ::kal_preopen;
 
 export using ::kal_process_spawn;
-export using ::kal_process_channel;
-export using ::kal_process_channel_close;
+export using ::kal_process_pipe;
 export using ::kal_process_wait;
 export using ::kal_process_terminate;
-export using ::kal_process_close;
 export using ::kal_process_job_enter;
 export using ::kal_process_job_terminate;
-export using ::kal_process_job_close;
 export using ::kal_process_job_foreground;   // 0.26.3
 export using ::kal_process_job_usage;
 export using ::kal_process_job_create;
@@ -45,7 +44,6 @@ export using ::kal_process_job_retire;
 export using ::kal_process_job_limit;
 export using ::kal_job_usage;
 export using ::kal_process_stop_requested;
-export using ::kal_process_props;
 export using ::kal_process_end_as_requested;
 export using ::kal_program_info;
 export using ::kal_process_self;
@@ -147,22 +145,25 @@ inline constexpr int terminated_limit = KAL_TERMINATED_LIMIT;
 static_assert(sizeof(kal_job) == sizeof(kal_uintptr), "clause 7.2");
 static_assert(sizeof(kal_spawn) == 6 * sizeof(kal_uintptr), "clause 5.3");
 
-inline props properties() { return props{kal_process_props()}; }
+inline props properties() { return props{kal_props(KAL_IFACE_PROCESS)}; }
 inline bool  has(props p) { return properties().has(p); }
 
 using preopen = kal_preopen;
 
-// Both ends of a channel, returned together. A parent that does not release
+// Both ends of a pipe, returned together. A parent that does not release
 // `theirs' after the spawn never observes the end of input on `mine', so the
 // two are handed over as one value to make the pairing hard to overlook.
-struct channel_result { kal_stream mine; kal_stream theirs; int e; };
+struct pipe_result { kal_stream mine; kal_stream theirs; int e; };
 
-inline channel_result channel_open() {
+inline pipe_result pipe() {
     kal_stream mine{}, theirs{};
-    const int e = kal_process_channel(&mine, &theirs);
+    const int e = kal_process_pipe(&mine, &theirs);
     return { mine, theirs, e };
 }
 
-inline void channel_close(kal_stream s) { kal_process_channel_close(s); }
+// An end of a pipe is released as KAL_KIND_STREAM_OWNED (version 0.27).
+inline void close_pipe(kal_stream s) { kal_close(kal_handle{KAL_KIND_STREAM_OWNED, s.h}); }
+inline void close(kal_process p) { kal_close(kal_handle{KAL_KIND_PROCESS, p.h}); }
+inline void close(kal_job j) { kal_close(kal_handle{KAL_KIND_JOB, j.h}); }
 
 }

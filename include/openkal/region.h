@@ -102,9 +102,6 @@ int kal_region_discard(void* addr, kal_uintptr len);
  * nothing. */
 void kal_region_release(void* addr, kal_uintptr size);
 
-/* Properties of this implementation's regions. See the positions above. */
-kal_uintptr kal_region_props(void);
-
 #ifdef __cplusplus
 }
 #endif

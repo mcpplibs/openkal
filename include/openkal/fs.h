@@ -200,6 +200,12 @@ struct kal_node_info {
 #define KAL_OPEN_EXCLUSIVE ((kal_uintptr)1u << 3)  /* fail if the name exists */
 #define KAL_OPEN_TRUNCATE  ((kal_uintptr)1u << 4)
 #define KAL_OPEN_APPEND    ((kal_uintptr)1u << 5)
+/* A file with no name (version 0.27, clause 7.23): `base' and `name' are not consulted and `len' is
+ * zero; the file is created empty, no other program reaches it until a handle to it is carried, and it
+ * ends with its last handle and its last region. Memory one program hands another: kal_fs_truncate
+ * gives it a length, kal_map_file maps it shared. Where the environment's object for such memory is
+ * reached by mapping only, kal_fs_read_at and kal_fs_write_at on it are kal_err_not_supported. */
+#define KAL_OPEN_ANONYMOUS ((kal_uintptr)1u << 6)
 
 /* Positions in the whence argument of kal_fs_seek. */
 #define KAL_SEEK_SET 0
@@ -296,17 +302,12 @@ int kal_fs_open(struct kal_dir base, const char* name, kal_uintptr len,
  * greatest value of the type. */
 kal_uintptr kal_fs_max_name(void);
 
-/* Release. An implementation shall not treat a released handle as valid. */
-void kal_fs_close_dir (struct kal_dir);
-void kal_fs_close_file(struct kal_file);
+/* A directory and a file are released with kal_close (KAL_KIND_DIR, KAL_KIND_FILE). An implementation
+ * shall not treat a released handle as valid. Version 0.27. */
 
-/* A file is read and written through openkal.stream. The stream remains valid
- * while the file is open and is not separately released; the file owns it.
- *
- * It carries its type rather than a bare word. This and `kal_spawn_streams' are
- * the two places a handle passes between interfaces, and they were the two
- * places its type was dropped. */
-struct kal_stream kal_fs_stream(struct kal_file);
+/* A file is read and written through openkal.stream: kal_stream_of (KAL_KIND_FILE) gives its stream,
+ * which remains valid while the file is open and is not separately released; the file owns it.
+ * Version 0.27. */
 
 /* Positioning. It appears here and not in openkal.stream because on a hosted
  * system whether a stream can be repositioned is a property of the individual
@@ -323,7 +324,7 @@ int kal_fs_truncate(struct kal_file, kal_u64 size);
  *
  * `kal_fs_read_at' reads at most `len' bytes of the file beginning at `offset'
  * and `kal_fs_write_at' writes the whole buffer there; the results are those of
- * `kal_stream_read' and `kal_stream_write' through `kal_fs_stream' --- a count,
+ * `kal_stream_read' and `kal_stream_write' through `kal_stream_of' --- a count,
  * zero for the end of the file when reading, or the negated error value.
  *
  * NEITHER USES OR CHANGES THE FILE'S POSITION. The position a transfer through
@@ -515,7 +516,7 @@ int kal_fs_set_executable_at(struct kal_dir base, const char* name, kal_uintptr 
  * same way.
  *
  * A LOCK IS HELD BY THE FILE AND ENDS WITH IT, AND THAT IS REQUIRED RATHER
- * THAN OBSERVED. It is released by `kal_fs_close_file' and by the end of the
+ * THAN OBSERVED. It is released by `kal_close' and by the end of the
  * program that holds it, however that program ends.
  *
  * That requirement is the whole reason this belongs here rather than above the
@@ -698,7 +699,7 @@ int kal_fs_list_next_info(struct kal_dir, kal_uintptr* iter,
  *   KAL_DIR_RECORDED     each name reached beneath, and what was found, is
  *                        appended to `record' (below).
  *
- * The handle written to `out' is a new handle, released by kal_fs_close_dir,
+ * The handle written to `out' is a new handle, released by kal_close,
  * whose rights are those of `d' less what `rights' withdraws and whose
  * statements are those of `d' and those `rights' adds: attenuation only takes
  * away. A directory opened beneath it has its rights and statements.

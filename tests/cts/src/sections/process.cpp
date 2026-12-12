@@ -1,5 +1,7 @@
 module okc.process;
 
+import openkal.version;
+import openkal.macros;
 import openkal.types;
 import openkal.process;
 import openkal.stream;   // the channel is read and written through it
@@ -24,7 +26,7 @@ void run() {
                "openkal.env, and that interface was not selected");
     return;
 #else
-    claim("kal_process_props()", kal_process_props());
+    claim("kal_props(kal::macros::KAL_IFACE_PROCESS_M)", kal_props(kal::macros::KAL_IFACE_PROCESS_M));
 
     // Starting, awaiting, and the status a program reports.
     {
@@ -77,7 +79,7 @@ void run() {
                     "termination of a started program is requested");
             observe(kind::behaviour, terminated != 0 || status != 0,
                     "the terminated program did not report an ordinary success");
-            kal_process_close(child);
+            kal::process::close(child);
         } else {
             unobserved(kind::behaviour, "termination is requested",
                        "a copy of this program could not be started");
@@ -110,7 +112,7 @@ void run() {
             else
                 observe(kind::behaviour, terminated != 0 && status != 99,
                         "a program that took the request over ends as the request would have ended it");
-            kal_process_close(child);
+            kal::process::close(child);
         }
     }
 #endif
@@ -133,7 +135,7 @@ void run() {
                            "a request to terminate did not arrive as a request on this environment");
             else
                 observe(kind::behaviour, status == 40, "each request to end changes the word");
-            kal_process_close(child);
+            kal::process::close(child);
         }
     } else {
         unobserved(kind::behaviour, "each request to end changes the word",
@@ -185,13 +187,13 @@ void run() {
                             "and is the same program, started at the same moment");
                     observe(kind::behaviour, kal_process_terminate(again) == kal_err_not_supported,
                             "a program found by its identifier is not the caller's to end");
-                    kal_process_close(again);
+                    kal::process::close(again);
                 }
             } else {
                 unobserved(kind::behaviour, "a program is found by its identifier",
                            "the implementation does not claim KAL_PROCESS_PROP_OPEN_ID");
             }
-            kal_process_close(self);
+            kal::process::close(self);
         }
     }
     {
@@ -210,7 +212,7 @@ void run() {
             // less than an environment's clock tick.
             observe(kind::behaviour, e == kal_ok && (info.present & kal::process::info::cpu) != 0,
                     "an ended program's processor time remains until its handle is released");
-            kal_process_close(child);
+            kal::process::close(child);
         }
 #endif
     }
@@ -236,7 +238,7 @@ void run() {
                 "a start that did not happen is not reported as success");
         observe(kind::behaviour, e == kal_err_not_found,
                 "and a name that is not there is reported as absent");
-        if (e == kal_ok) { int st = 0, te = 0; kal_process_wait(p, &st, &te); kal_process_close(p); }
+        if (e == kal_ok) { int st = 0, te = 0; kal_process_wait(p, &st, &te); kal::process::close(p); }
     }
 
     // A name that is there and is not a program. Where the volume records
@@ -253,8 +255,8 @@ void run() {
                                               | kal::fs::open::truncate, &f);
         if (oe == kal_ok) {
             const char text[] = "this file is text and is not a program\n";
-            kal_stream_write(kal_fs_stream(f), text, sizeof text - 1);
-            kal_fs_close_file(f);
+            kal_stream_write(kal::fs::stream_of(f), text, sizeof text - 1);
+            kal::fs::close(f);
             const bool recorded =
                 (kal_fs_props(kal::fs::working()) & kal::fs::executable.bits) != 0;
             if (recorded) kal_fs_set_executable_at(kal::fs::working(), name, len, 1);
@@ -274,7 +276,7 @@ void run() {
             else
                 observe(kind::behaviour, e != kal_err_io,
                         "and the reason is not reported as a failure of the medium");
-            if (e == kal_ok) { int st = 0, te = 0; kal_process_wait(p, &st, &te); kal_process_close(p); }
+            if (e == kal_ok) { int st = 0, te = 0; kal_process_wait(p, &st, &te); kal::process::close(p); }
             kal_fs_remove(kal::fs::working(), name, len);
         } else {
             unobserved(kind::behaviour, "a file that is not a program is not reported as started",
@@ -290,7 +292,7 @@ void run() {
     // provide them.
     {
         kal_stream mine{}, theirs{};
-        const int rc = kal_process_channel(&mine, &theirs);
+        const int rc = kal_process_pipe(&mine, &theirs);
         observe(kind::behaviour, rc == kal_ok, "a channel is created");
         if (rc == kal_ok) {
             const char msg[] = "through the channel";
@@ -309,11 +311,11 @@ void run() {
             // release the far end after a spawn never observes it, which is the
             // deadlock this pair invites and the reason the release is declared
             // beside the operation rather than left to openkal.stream.
-            kal_process_channel_close(theirs);
+            kal::process::close_pipe(theirs);
             const kal_intptr eof = kal_stream_read(mine, buf, sizeof buf);
             observe(kind::behaviour, eof == 0,
                     "closing the far end is observed as end of input on the near one");
-            kal_process_channel_close(mine);
+            kal::process::close_pipe(mine);
         }
 
         // The property word and the operations must agree, which is what clause
@@ -349,7 +351,7 @@ void run() {
             observe(kind::behaviour, kal_time_monotonic() - before < kal_u64{100} * 1000u * 1000u,
                     "the status of a program that ran to its end is answered at once");
 #endif
-            kal_process_close(child);
+            kal::process::close(child);
         } else {
             unobserved(kind::behaviour, "a program that runs to its end first",
                        "a copy of this program could not be started");
@@ -468,8 +470,8 @@ void run() {
                            "an ended program is charged nothing now, and its peak remains until its handle is released",
                            "the implementation does not report KAL_PINFO_MEMORY for an ended program");
             }
-            kal_process_close(child);
-            kal_process_job_close(unit);
+            kal::process::close(child);
+            kal::process::close(unit);
         } else {
             unobserved(kind::behaviour, "a copy is started in a unit",
                        "a copy of this program could not be started");
@@ -497,8 +499,8 @@ void run() {
             claim("the limited program's terminated", static_cast<kal_uintptr>(terminated));
             observe(kind::behaviour, terminated == kal::process::terminated_limit,
                     "a unit that exceeds its limit is ended, and its program reported as limited");
-            kal_process_close(child);
-            kal_process_job_close(unit);
+            kal::process::close(child);
+            kal::process::close(unit);
         } else {
             unobserved(kind::behaviour, "a copy is started in a unit",
                        "a copy of this program could not be started");
@@ -537,7 +539,7 @@ void run() {
                 "the description of a start occupies six machine words");
         observe(kind::abi, sizeof(kal_job) == sizeof(kal_uintptr),
                 "a unit handle occupies one machine word");
-        observe(kind::abi, (kal_process_props() & ~assigned) == 0,
+        observe(kind::abi, (kal_props(kal::macros::KAL_IFACE_PROCESS_M) & ~assigned) == 0,
                 "the capability word contains no position the specification has not assigned");
 
         // A FLAG THAT IS NOT CLAIMED SHALL REFUSE RATHER THAN PERFORM
@@ -573,7 +575,7 @@ void run() {
         // openkal as a module, so the C spelling is simply not in scope here.
         // The same thing caught `KAL_LOCK_*' one release ago, which is why
         // `kal::process::*_flag' exists at all.
-        if ((kal_process_props() & kal::process::bound_lifetime.bits) == 0) {
+        if ((kal_props(kal::macros::KAL_IFACE_PROCESS_M) & kal::process::bound_lifetime.bits) == 0) {
             kal_process p{};
             const char* argv[1] = { "x" };
             const kal_uintptr lens[1] = { 1 };
@@ -591,7 +593,7 @@ void run() {
 
         // KAL_SPAWN_ONE_STRING (0.17.1): an environment that gives a program a
         // vector, and so does not claim the position, refuses the request.
-        if ((kal_process_props() & kal::process::one_string.bits) == 0) {
+        if ((kal_props(kal::macros::KAL_IFACE_PROCESS_M) & kal::process::one_string.bits) == 0) {
             kal_process p{};
             const char* argv[1] = { "x" };
             const kal_uintptr lens[1] = { 1 };
@@ -623,13 +625,13 @@ void run() {
                         "a position given the null device reads the end of input and accepts every write");
                 kal_stream mine{}, theirs{};
                 if (kal::process::has(kal::process::channel)
-                    && kal_process_channel(&mine, &theirs) == kal_ok) {
+                    && kal_process_pipe(&mine, &theirs) == kal_ok) {
                     const kal_spawn_streams placed{ {0}, theirs, {0} };
                     spawned = -1;
                     start_copy_with(argument_for(errand::exit_with_33),
                                     kal::process::null_out_flag.bits, placed, spawned, status, terminated);
-                    kal_process_channel_close(theirs);
-                    kal_process_channel_close(mine);
+                    kal::process::close_pipe(theirs);
+                    kal::process::close_pipe(mine);
                     observe(kind::behaviour, spawned == kal_err_invalid,
                             "the null device beside a stream at one position is invalid");
                 } else {
@@ -680,18 +682,18 @@ void run() {
                                                              fg | nulls, inherit, spawned, status, terminated);
                     observe(kind::behaviour, ran && spawned == kal_ok && terminated == 0 && status == 33,
                             "a unit asked to hold the foreground of no terminal starts and runs");
-                    if (unit.h != 0) kal_process_job_close(unit);
+                    if (unit.h != 0) kal::process::close(unit);
                 } else {
                     unobserved(kind::behaviour, "a unit asked to hold the foreground of no terminal starts and runs",
                                "the implementation claims no unit or no null streams");
                 }
 #ifdef MCPP_FEATURE_FOREGROUND
                 kal_stream mine{}, theirs{};
-                if (kal::process::has(kal::process::channel) && kal_process_channel(&mine, &theirs) == kal_ok) {
+                if (kal::process::has(kal::process::channel) && kal_process_pipe(&mine, &theirs) == kal_ok) {
                     observe(kind::behaviour, kal_process_job_foreground(mine, nullptr) == kal_err_invalid,
                             "the foreground of a stream that is not a terminal is invalid");
-                    kal_process_channel_close(theirs);
-                    kal_process_channel_close(mine);
+                    kal::process::close_pipe(theirs);
+                    kal::process::close_pipe(mine);
                 } else {
                     unobserved(kind::behaviour, "the foreground of a stream that is not a terminal is invalid",
                                "the implementation provides no channel");
@@ -731,7 +733,7 @@ void run() {
                                                     inherit, spawned, status, terminated);
                             observe(kind::behaviour, spawned == kal_err_invalid,
                                     "and may not join a unit that exists");
-                            kal_process_job_close(unit);
+                            kal::process::close(unit);
                         }
                     } else {
                         unobserved(kind::behaviour, "it may form a new unit, of which it is the first member",
@@ -750,7 +752,7 @@ void run() {
         // THE UNIT IS ASKED FOR BY A POINTER AND NOT BY A FLAG, so an
         // implementation that cannot form one refuses a NON-NULL `job' --- there
         // is no bit to set and none to test.
-        if ((kal_process_props() & kal::process::job.bits) == 0) {
+        if ((kal_props(kal::macros::KAL_IFACE_PROCESS_M) & kal::process::job.bits) == 0) {
             kal_process p{};
             kal_job unit{};
             const char* argv[1] = { "x" };
@@ -794,8 +796,8 @@ void run() {
                      && kal::fs::open_file(d, grant_marker_file, sizeof grant_marker_file - 1,
                                            kal::fs::open::write | kal::fs::open::create
                                                | kal::fs::open::truncate, &f) == kal_ok
-                     && kal_stream_write(kal_fs_stream(f), grant_markers[i], 1) == 1;
-                if (f.h) kal_fs_close_file(f);
+                     && kal_stream_write(kal::fs::stream_of(f), grant_markers[i], 1) == 1;
+                if (f.h) kal::fs::close(f);
                 kal_uintptr nl = 0; while (grant_names[i][nl]) ++nl;
                 grants[i] = kal_preopen{ d, grant_names[i], nl };
             }
@@ -818,7 +820,7 @@ void run() {
                     "a count of zero starts a program with no preopens");
             for (int i = 0; i < 2; ++i) {
                 kal_fs_remove(grants[i].dir, grant_marker_file, sizeof grant_marker_file - 1);
-                if (grants[i].dir.h) kal_fs_close_dir(grants[i].dir);
+                if (grants[i].dir.h) kal::fs::close(grants[i].dir);
                 kal_uintptr n = 0; while (dirs[i][n]) ++n;
                 kal_fs_remove(kal::fs::working(), dirs[i], n);
             }
@@ -915,7 +917,7 @@ void run() {
                 observe(kind::behaviour, ran && spawned == kal_ok && terminated == 0 && status == 70,
                         "a confined program granted read-only directories cannot create a file in them");
             }
-            for (kal_uintptr i = 0; i < n; ++i) kal_fs_close_dir(grants[i].dir);
+            for (kal_uintptr i = 0; i < n; ++i) kal::fs::close(grants[i].dir);
         } else {
             unobserved(kind::behaviour, "a confined program granted read-only directories cannot create a file in them",
                        "the volume does not attenuate");
@@ -942,7 +944,7 @@ void run() {
                            "the implementation does not report KAL_PINFO_FAULTS");
             }
             if (p) kal_free(const_cast<unsigned char*>(p), pages * page, page);
-            kal_process_close(self);
+            kal::process::close(self);
         }
     }
 

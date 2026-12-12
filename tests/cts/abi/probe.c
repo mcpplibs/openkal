@@ -44,7 +44,7 @@ int main(void) {
      * consumer that has no linker to ask --- which is this one. */
     printf("exec-available  %s\n",
            yn((have & KAL_IFACE_EXEC) != 0
-              && (kal_exec_props() & KAL_EXEC_PROP_AVAILABLE) != 0));
+              && (kal_props(KAL_IFACE_EXEC) & KAL_EXEC_PROP_AVAILABLE) != 0));
 
     /* An enquiry, and whether the implementation knows this node from another. */
     struct kal_dir d = { 0 };

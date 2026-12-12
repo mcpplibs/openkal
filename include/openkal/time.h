@@ -23,8 +23,6 @@ kal_duration kal_time_wall(void);
 kal_duration kal_time_monotonic_granularity(void);
 void         kal_time_sleep(kal_duration ns);
 
-kal_uintptr kal_time_props(void);
-
 #ifdef __cplusplus
 }
 #endif

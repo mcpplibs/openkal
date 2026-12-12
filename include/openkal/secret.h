@@ -58,6 +58,8 @@
 #ifndef OPENKAL_SECRET_H
 #define OPENKAL_SECRET_H
 #include "types.h"
+/* For kal_close, which releases a store (version 0.27). */
+#include "stream.h"
 
 /* The longest part of a name, in bytes. */
 #define KAL_SECRET_NAME_MAX     255u
@@ -91,7 +93,7 @@ extern "C" {
  * interface opens: a secret put is one the program expects to read in a later
  * session. */
 int  kal_secret_open (struct kal_secret_store* out);
-void kal_secret_close(struct kal_secret_store);
+/* The store is released with kal_close (KAL_KIND_SECRET). Version 0.27. */
 
 /* Keeps `len' bytes at `secret' under the name, replacing what the name had.
  * The bytes are not interpreted; `len' may be zero.
