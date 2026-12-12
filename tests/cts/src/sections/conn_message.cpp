@@ -232,7 +232,7 @@ void rendezvous() {
 
     kal_conn none{};
     observe(kind::behaviour, connect_name(kMessages, here, name, len, &none) == kal_err_not_found,
-            "a message connection connected at a name nothing listens at is kal_err_not_found");
+            "a message connection opened at a name nothing listens at is kal_err_not_found");
 }
 
 }  // namespace

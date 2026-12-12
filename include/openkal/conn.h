@@ -100,7 +100,7 @@ int kal_conn_pair(kal_uintptr shape, struct kal_conn* a, struct kal_conn* b);
 /* A listener at a place, for connections of a shape. */
 int kal_conn_listen(kal_uintptr shape, const struct kal_place* at, struct kal_listener* out);
 
-/* The next connection a listener has, waiting for one. A connection connected but never accepted ends ---
+/* The next connection a listener has, waiting for one. A connection opened but never accepted ends ---
  * kal_err_closed at the connector --- when the listener is released or its program ends. */
 int kal_conn_accept(struct kal_listener l, struct kal_conn* out);
 

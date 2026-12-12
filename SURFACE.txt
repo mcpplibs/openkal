@@ -131,6 +131,17 @@ kal_terminal_get_mode
 kal_terminal_props
 kal_terminal_set_mode
 kal_terminal_size
+# openkal.conn
+kal_conn_accept
+kal_conn_adopt
+kal_conn_endpoint
+kal_conn_limits
+kal_conn_listen
+kal_conn_open
+kal_conn_pair
+kal_conn_recv
+kal_conn_send
+kal_conn_shutdown
 # openkal.datagram
 kal_datagram_local
 kal_datagram_open
@@ -172,14 +183,3 @@ kal_secret_get
 kal_secret_open
 kal_secret_put
 kal_secret_remove
-# openkal.conn
-kal_conn_accept
-kal_conn_adopt
-kal_conn_open
-kal_conn_endpoint
-kal_conn_limits
-kal_conn_listen
-kal_conn_pair
-kal_conn_recv
-kal_conn_send
-kal_conn_shutdown

@@ -834,7 +834,7 @@ handle shall be meaningful in the context of the caller that obtained it.
 **An implementation shall refuse a word that is not a handle it issued**, and
 shall not act upon it as though it were one it did. The preceding paragraph
 constrains a handle's *scope*; this one constrains its *validity*, and the two
-are not the same requirement. Under a static connection the distinction is academic —
+are not the same requirement. Under a static link the distinction is academic —
 the caller and the implementation are one program. Where the implementation is
 on the far side of a boundary it is the boundary itself, and an implementation
 that acted upon an arbitrary word would let a caller name a resource it was
