@@ -1,0 +1,127 @@
+# openkal 0.26 -> 0.27: what replaced what. Machine-readable; docs/migration/0.27.md explains each.
+# tools/check-surface.sh --migration reads it: no `old` name may appear in an implementation's objects
+# or in the conformance suite of 0.27.
+
+version = "0.27.0"
+from    = "0.26.4"
+
+[[replaced]]
+old = ["kal_fs_close_file", "kal_fs_close_dir", "kal_net_close", "kal_net_close_listener",
+       "kal_datagram_close", "kal_channel_close", "kal_channel_listener_close", "kal_process_close",
+       "kal_process_job_close", "kal_secret_close"]
+new = "kal_close"
+how = "kal_close((struct kal_handle){KAL_KIND_<kind>, h.h}); in C++ kal::close(h)"
+
+[[replaced]]
+old = ["kal_process_channel", "kal_process_channel_close"]
+new = "kal_link_pair"
+how = "kal_link_pair(0, &mine, &theirs); kal_stream_of on each; kal_close the links"
+
+[[replaced]]
+old = ["kal_random_props", "kal_time_props", "kal_process_props", "kal_task_props", "kal_exec_props",
+       "kal_net_props", "kal_datagram_props", "kal_space_props", "kal_region_props", "kal_prof_props",
+       "kal_debug_props"]
+new = "kal_props"
+how = "kal_props(KAL_IFACE_<interface>); net and datagram properties are KAL_IFACE_LINK's"
+
+[[replaced]]
+old = ["kal_fs_stream", "kal_net_stream", "kal_channel_stream"]
+new = "kal_stream_of"
+how = "kal_stream_of((struct kal_handle){KAL_KIND_FILE or KAL_KIND_LINK, h.h})"
+
+[[replaced]]
+old = ["kal_net_connect", "kal_net_connect_at", "kal_channel_connect_at"]
+new = "kal_link_connect"
+how = "a kal_place with an endpoint or a name; the shape 0 (net) or KAL_LINK_MESSAGE | KAL_LINK_HANDLES (channel)"
+
+[[replaced]]
+old = ["kal_net_listen", "kal_net_listen_at", "kal_channel_listen_at"]
+new = "kal_link_listen"
+how = "as kal_link_connect"
+
+[[replaced]]
+old = ["kal_net_accept", "kal_channel_accept"]
+new = "kal_link_accept"
+
+[[replaced]]
+old = ["kal_channel_pair"]
+new = "kal_link_pair"
+how = "kal_link_pair(KAL_LINK_MESSAGE | KAL_LINK_HANDLES, &a, &b)"
+
+[[replaced]]
+old = ["kal_channel_send", "kal_datagram_send_to"]
+new = "kal_link_send"
+how = "a struct kal_message; a datagram's peer in its `peer'"
+
+[[replaced]]
+old = ["kal_channel_receive", "kal_datagram_recv_from"]
+new = "kal_link_receive"
+
+[[replaced]]
+old = ["kal_channel_adopt"]
+new = "kal_link_adopt"
+how = "kal_link_adopt(stream, KAL_LINK_MESSAGE | KAL_LINK_HANDLES, &link)"
+
+[[replaced]]
+old = ["kal_channel_limits"]
+new = "kal_link_limits"
+how = "kal_link_limits(shape, &bytes, &handles)"
+
+[[replaced]]
+old = ["kal_net_shutdown"]
+new = "kal_link_shutdown"
+
+[[replaced]]
+old = ["kal_net_peer", "kal_net_local", "kal_net_listener_local", "kal_datagram_local"]
+new = "kal_link_endpoint"
+how = "kal_link_endpoint(handle, KAL_LINK_PEER or KAL_LINK_LOCAL, &endpoint)"
+
+[[replaced]]
+old = ["kal_datagram_open"]
+new = "kal_link_bind"
+how = "kal_link_bind(KAL_LINK_DATAGRAM, &place, &link)"
+
+[[replaced]]
+old = ["kal_timeout_recv_from"]
+new = "kal_timeout_receive"
+how = "kal_timeout_receive(link, &message, timeout_ns)"
+
+[[retyped]]
+name = "kal_timeout_accept"
+how  = "takes struct kal_listener"
+
+[[types]]
+old = ["struct kal_net_conn", "struct kal_channel", "struct kal_datagram"]
+new = "struct kal_link"
+
+[[types]]
+old = ["struct kal_net_listener", "struct kal_channel_listener"]
+new = "struct kal_listener"
+
+[[types]]
+old = ["struct kal_carried"]
+new = "struct kal_handle"
+
+[[constants]]
+old = ["KAL_CARRY_STREAM", "KAL_CARRY_DIR", "KAL_CARRY_FILE", "KAL_CARRY_CHANNEL"]
+new = ["KAL_KIND_STREAM", "KAL_KIND_DIR", "KAL_KIND_FILE", "KAL_KIND_LINK"]
+
+[[constants]]
+old = ["KAL_IFACE_NET", "KAL_IFACE_DATAGRAM", "KAL_IFACE_CHANNEL"]
+new = ["KAL_IFACE_LINK"]
+
+[[constants]]
+old = ["KAL_NET_PROP_IPV6", "KAL_NET_PROP_HALFCLOSE"]
+new = ["KAL_LINK_PROP_IPV6", "KAL_LINK_PROP_HALFCLOSE"]
+
+[[modules]]
+old = ["openkal.net", "openkal.datagram", "openkal.channel"]
+new = "openkal.link"
+
+[[added]]
+names = ["kal_close", "kal_props", "kal_stream_of", "kal_link_pair", "kal_link_listen", "kal_link_connect",
+         "kal_link_accept", "kal_link_bind", "kal_link_adopt", "kal_link_send", "kal_link_receive",
+         "kal_link_shutdown", "kal_link_endpoint", "kal_link_limits", "kal_timeout_receive"]
+constants = ["KAL_OPEN_ANONYMOUS", "KAL_LINK_MESSAGE", "KAL_LINK_HANDLES", "KAL_LINK_DATAGRAM",
+             "KAL_LINK_PROP_STREAM_HANDLES", "KAL_LINK_PROP_DATAGRAM", "KAL_LINK_PEER", "KAL_LINK_LOCAL",
+             "KAL_KIND_LISTENER", "KAL_KIND_PROCESS", "KAL_KIND_JOB", "KAL_KIND_SECRET"]
