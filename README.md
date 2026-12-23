@@ -1,3 +1,6 @@
+> [!WARNING]
+> This repository has moved to [openkal-org/openkal](https://github.com/openkal-org/openkal), where it is maintained; this one gets no new releases.
+
 # openkal
 
 openkal is a portable kernel application binary interface. This repository
